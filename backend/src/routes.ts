@@ -1,6 +1,10 @@
+
 import { Router } from "express";
 
-import { login } from "./controllers/auths.js";
+import {
+  login,
+  autenticar
+} from "./controllers/auths.js";
 
 import {
   cadastrarCliente,
@@ -20,7 +24,9 @@ import {
   cadastrarFuncionario,
   listarFuncionarios,
   editarFuncionario,
-  excluirFuncionario
+  excluirFuncionario,
+  mostrarMeusDados,
+  editarMeusDados
 } from "./controllers/funcionarios.js";
 
 import {
@@ -65,6 +71,19 @@ router.post("/funcionarios", cadastrarFuncionario);
 router.get("/funcionarios", listarFuncionarios);
 router.put("/funcionarios/:id", editarFuncionario);
 router.delete("/funcionarios/:id", excluirFuncionario);
+
+// DADOS DO FUNCIONÁRIO LOGADO
+router.get(
+  "/funcionarios/me",
+  autenticar,
+  mostrarMeusDados
+);
+
+router.put(
+  "/funcionarios/me",
+  autenticar,
+  editarMeusDados
+);
 
 // LIVROS
 router.post("/livros", cadastrarLivro);
