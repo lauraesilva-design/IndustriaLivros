@@ -1,12 +1,13 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Routes, Route } from "react-router-dom";
 import "./App.css";
 import logo from "./images/logo.jpg";
 import fundoLivros from "./images/livros.cpl.png";
+import Login from "./login";
+import Loja from "./loja";
+import Perfil from "./Perfil";
 
-
-
-function App() {
+function PaginaInicial() {
   const [menuAberto, setMenuAberto] = useState(false);
 
   return (
@@ -14,29 +15,29 @@ function App() {
 
       {/* CABEÇALHO */}
       <header className="cabecalho">
-  <a href="#inicio" className="marca">
-    <div>
-      <h2>CPL.</h2>
-      <span>Central de Página e Literatura</span>
-    </div>
-  </a>
+        <a href="#inicio" className="marca">
+          <div>
+            <h2>CPL.</h2>
+            <span>Central de Página e Literatura</span>
+          </div>
+        </a>
 
-  <div className="acoes-cabecalho">
-    <Link to="/login" className="botao-login">
-      Login
-    </Link>
+        <div className="acoes-cabecalho">
+          <Link to="/login" className="botao-login">
+            Login
+          </Link>
 
-    <button
-      className="botao-menu"
-      onClick={() => setMenuAberto(true)}
-      aria-label="Abrir menu"
-    >
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
-  </div>
-</header>
+          <button
+            className="botao-menu"
+            onClick={() => setMenuAberto(true)}
+            aria-label="Abrir menu"
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+      </header>
 
       {/* MENU LATERAL */}
       {menuAberto && (
@@ -52,6 +53,7 @@ function App() {
               onClick={() => setMenuAberto(false)}
               aria-label="Fechar menu"
             >
+              ×
             </button>
 
             <img src={logo} alt="CPL" />
@@ -60,7 +62,10 @@ function App() {
             <p>Central de Página e Literatura</p>
 
             <nav>
-              <Link to="/login" onClick={() => setMenuAberto(false)}>
+              <Link
+                to="/login"
+                onClick={() => setMenuAberto(false)}
+              >
                 Acessar plataforma
               </Link>
             </nav>
@@ -70,11 +75,11 @@ function App() {
 
       {/* BANNER PRINCIPAL */}
       <section
-  className="inicio"
-  style={{
-    backgroundImage: `linear-gradient(90deg, rgba(8,20,38,0.94) 0%, rgba(8,20,38,0.78) 48%, rgba(8,20,38,0.25) 100%), url(${fundoLivros})`,
-  }}
->
+        className="inicio"
+        style={{
+          backgroundImage: `linear-gradient(90deg, rgba(8,20,38,0.94) 0%, rgba(8,20,38,0.78) 48%, rgba(8,20,38,0.25) 100%), url(${fundoLivros})`,
+        }}
+      >
         <div className="inicio-conteudo">
           <span className="etiqueta">
             ORGANIZAÇÃO • LITERATURA • TECNOLOGIA
@@ -92,9 +97,9 @@ function App() {
           </p>
 
           <Link to="/loja" className="botao-principal">
-  Acesse nosso site
-  <span>→</span>
-</Link>
+            Acesse nosso site
+            <span>→</span>
+          </Link>
         </div>
 
         <div className="destaque-logo">
@@ -120,8 +125,6 @@ function App() {
         </p>
       </section>
 
-      
-
       {/* RODAPÉ */}
       <footer className="rodape">
         <div className="rodape-marca">
@@ -135,8 +138,18 @@ function App() {
           © 2026 CPL - Todos os direitos reservados.
         </span>
       </footer>
+    </div>
+  );
+}
 
-          </div>
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<PaginaInicial />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/loja" element={<Loja />} />
+      <Route path="/perfil" element={<Perfil />} />
+    </Routes>
   );
 }
 

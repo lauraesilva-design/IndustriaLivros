@@ -1,0 +1,190 @@
+
+* {
+  box-sizing: border-box;
+}
+
+.perfil-pagina {
+  min-height: 100vh;
+  background: #f4f5f8;
+  color: #17284a;
+  font-family: Arial, sans-serif;
+}
+
+.perfil-topo {
+  background: #202b70;
+  color: white;
+  padding: 20px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.perfil-topo h2 {
+  font-size: 28px;
+  letter-spacing: 4px;
+}
+
+.perfil-topo a {
+  color: white;
+  text-decoration: none;
+}
+
+.perfil-conteudo {
+  max-width: 950px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+.perfil-titulo {
+  margin-bottom: 25px;
+}
+
+.perfil-titulo h1 {
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+.perfil-titulo p {
+  color: #718096;
+}
+
+.perfil-card,
+.perfil-pedidos {
+  background: white;
+  border-radius: 15px;
+  padding: 30px;
+  margin-bottom: 25px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+}
+
+.perfil-card {
+  text-align: center;
+}
+
+.perfil-foto {
+  width: 95px;
+  height: 95px;
+  background: #202b70;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 45px;
+  margin: 0 auto 15px;
+}
+
+.perfil-card h2 {
+  margin-bottom: 8px;
+}
+
+.perfil-tipo {
+  color: #6b7892;
+  font-size: 14px;
+}
+
+.perfil-informacoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-top: 35px;
+  text-align: left;
+}
+
+.campo-perfil {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.campo-largo {
+  grid-column: span 2;
+}
+
+.campo-perfil label {
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.campo-perfil input {
+  padding: 13px;
+  border: 1px solid #d6dce7;
+  border-radius: 8px;
+  background: #f5f7fb;
+  color: #263653;
+  outline: none;
+}
+
+.campo-perfil input:disabled {
+  cursor: default;
+}
+
+.campo-perfil input:focus {
+  border-color: #202b70;
+  background: white;
+}
+
+.perfil-botoes {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-top: 30px;
+}
+
+.perfil-botoes button,
+.perfil-voltar {
+  padding: 13px 22px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.perfil-editar,
+.perfil-salvar {
+  background: #202b70;
+  color: white;
+  border: none;
+}
+
+.perfil-voltar {
+  border: 1px solid #202b70;
+  color: #202b70;
+}
+
+.perfil-pedidos h2 {
+  margin-bottom: 15px;
+}
+
+.perfil-pedidos p {
+  color: #718096;
+  margin-bottom: 15px;
+}
+
+.perfil-pedidos a {
+  color: #202b70;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.perfil-rodape {
+  text-align: center;
+  padding: 25px;
+  color: #718096;
+}
+
+@media (max-width: 600px) {
+  .perfil-informacoes {
+    grid-template-columns: 1fr;
+  }
+
+  .campo-largo {
+    grid-column: span 1;
+  }
+
+  .perfil-card {
+    padding: 20px;
+  }
+}
