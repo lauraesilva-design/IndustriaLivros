@@ -1,12 +1,14 @@
-
 import { PrismaClient } from "@prisma/client";
+import type {
+  Cliente,
+  Livro as LivroModel,
+  Pedido
+} from "@prisma/client";
 import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log("Iniciando o seed...");
-
   // SENHA DOS FUNCIONÁRIOS
   const senhaCriptografada = await bcrypt.hash("password", 10);
 
@@ -15,20 +17,20 @@ async function main() {
     {
       nome: "Ana Silva",
       email: "ana@cpl.com",
-      telefone: "(41) 99999-1111",
+      telefone: "41999990001",
       cargo: "Gerente"
     },
     {
       nome: "Pedro Santos",
       email: "pedro@cpl.com",
-      telefone: "(41) 99999-2222",
-      cargo: "Atendente"
+      telefone: "41999990002",
+      cargo: "Funcionário"
     },
     {
       nome: "Maria Oliveira",
       email: "maria@cpl.com",
-      telefone: "(41) 99999-3333",
-      cargo: "Atendente"
+      telefone: "41999990003",
+      cargo: "Funcionário"
     }
   ];
 
@@ -50,25 +52,25 @@ async function main() {
   const clientesDados = [
     {
       nome: "João Martins",
-      email: "joao@example.com",
-      telefone: "(41) 90000-1111",
-      endereco: "Rua das Flores, 120"
+      email: "joao@email.com",
+      telefone: "41988880001",
+      endereco: "Rua das Flores, 100"
     },
     {
       nome: "Carla Souza",
-      email: "carla@example.com",
-      telefone: "(41) 90000-2222",
-      endereco: "Avenida Brasil, 250"
+      email: "carla@email.com",
+      telefone: "41988880002",
+      endereco: "Avenida Brasil, 200"
     },
     {
       nome: "Lucas Ferreira",
-      email: "lucas@example.com",
-      telefone: "(41) 90000-3333",
-      endereco: "Rua Paraná, 85"
+      email: "lucas@email.com",
+      telefone: "41988880003",
+      endereco: "Rua Paraná, 300"
     }
   ];
 
-  const clientes = [];
+  const clientes: Cliente[] = [];
 
   for (const cliente of clientesDados) {
     const resultado = await prisma.cliente.upsert({
@@ -95,7 +97,7 @@ async function main() {
       autor: "Paula Hawkins",
       editora: "Record",
       genero: "Suspense",
-      preco: 42.90,
+      preco: 44.90,
       quantidade: 8
     },
     {
@@ -103,12 +105,12 @@ async function main() {
       autor: "Markus Zusak",
       editora: "Intrínseca",
       genero: "Drama",
-      preco: 35.90,
+      preco: 49.90,
       quantidade: 12
     }
   ];
 
-  const livros = [];
+  const livros: LivroModel[] = [];
 
   for (const livro of livrosDados) {
     let resultado = await prisma.livro.findFirst({
@@ -126,48 +128,45 @@ async function main() {
 
   // ESTOQUE
   for (const livro of livros) {
-    const estoqueExistente = await prisma.estoque.findUnique({
-      where: { livroId: livro.id }
+    await prisma.estoque.upsert({
+      where: { livroId: livro.id },
+      update: {},
+      create: {
+        livroId: livro.id,
+        quantidade: livro.quantidade,
+        tipoMovimentacao: "Entrada"
+      }
     });
-
-    if (!estoqueExistente) {
-      await prisma.estoque.create({
-        data: {
-          livroId: livro.id,
-          quantidade: livro.quantidade,
-          tipoMovimentacao: "Entrada"
-        }
-      });
-    }
   }
 
   // PEDIDOS
   const pedidosDados = [
     {
-      data: new Date("2026-11-28T12:00:00.000Z"),
+      data: new Date("2026-11-28T10:00:00"),
       valorTotal: 39.90,
-      status: "Pendente"
-    },
-    {
-      data: new Date("2026-11-29T12:00:00.000Z"),
-      valorTotal: 42.90,
       status: "Concluído"
     },
     {
-      data: new Date("2026-11-30T12:00:00.000Z"),
-      valorTotal: 35.90,
+      data: new Date("2026-11-29T14:00:00"),
+      valorTotal: 44.90,
+      status: "Pendente"
+    },
+    {
+      data: new Date("2026-11-30T16:00:00"),
+      valorTotal: 49.90,
       status: "Em andamento"
     }
   ];
 
-  const pedidos = [];
+  const pedidos: Pedido[] = [];
 
   for (let i = 0; i < pedidosDados.length; i++) {
-    const dados = pedidosDados[i];
+    const dados = pedidosDados[i]!;
+    const cliente = clientes[i]!;
 
     let pedido = await prisma.pedido.findFirst({
       where: {
-        clienteId: clientes[i].id,
+        clienteId: cliente.id,
         data: dados.data
       }
     });
@@ -175,8 +174,10 @@ async function main() {
     if (!pedido) {
       pedido = await prisma.pedido.create({
         data: {
-          ...dados,
-          clienteId: clientes[i].id
+          clienteId: cliente.id,
+          data: dados.data,
+          valorTotal: dados.valorTotal,
+          status: dados.status
         }
       });
     }
@@ -186,34 +187,39 @@ async function main() {
 
   // ITENS DOS PEDIDOS
   for (let i = 0; i < pedidos.length; i++) {
+    const pedido = pedidos[i]!;
+    const livro = livros[i]!;
+
     await prisma.itemPedido.upsert({
       where: {
         pedidoId_livroId: {
-          pedidoId: pedidos[i].id,
-          livroId: livros[i].id
+          pedidoId: pedido.id,
+          livroId: livro.id
         }
       },
       update: {},
       create: {
-        pedidoId: pedidos[i].id,
-        livroId: livros[i].id,
+        pedidoId: pedido.id,
+        livroId: livro.id,
         quantidade: 1,
-        precoUnitario: livros[i].preco
+        precoUnitario: livro.preco
       }
     });
   }
 
   // VENDAS
   for (let i = 0; i < pedidos.length; i++) {
+    const pedido = pedidos[i]!;
+
     await prisma.venda.upsert({
       where: {
-        pedidoId: pedidos[i].id
+        pedidoId: pedido.id
       },
       update: {},
       create: {
-        pedidoId: pedidos[i].id,
-        valor: pedidos[i].valorTotal,
-        data: pedidos[i].data
+        pedidoId: pedido.id,
+        valor: pedido.valorTotal,
+        data: pedido.data
       }
     });
   }
@@ -221,31 +227,36 @@ async function main() {
   // ENTREGAS
   const entregasDados = [
     {
-      endereco: "Rua das Flores, 120",
-      dataEntrega: new Date("2026-12-02T12:00:00.000Z"),
-      status: "Em preparação"
+      endereco: "Rua das Flores, 100",
+      dataEntrega: new Date("2026-12-02T10:00:00"),
+      status: "Entregue"
     },
     {
-      endereco: "Avenida Brasil, 250",
-      dataEntrega: new Date("2026-12-03T12:00:00.000Z"),
-      status: "Enviada"
+      endereco: "Avenida Brasil, 200",
+      dataEntrega: new Date("2026-12-03T14:00:00"),
+      status: "Pendente"
     },
     {
-      endereco: "Rua Paraná, 85",
-      dataEntrega: new Date("2026-12-04T12:00:00.000Z"),
+      endereco: "Rua Paraná, 300",
+      dataEntrega: new Date("2026-12-04T16:00:00"),
       status: "Pendente"
     }
   ];
 
   for (let i = 0; i < pedidos.length; i++) {
+    const pedido = pedidos[i]!;
+    const entrega = entregasDados[i]!;
+
     await prisma.entrega.upsert({
       where: {
-        pedidoId: pedidos[i].id
+        pedidoId: pedido.id
       },
       update: {},
       create: {
-        pedidoId: pedidos[i].id,
-        ...entregasDados[i]
+        pedidoId: pedido.id,
+        endereco: entrega.endereco,
+        dataEntrega: entrega.dataEntrega,
+        status: entrega.status
       }
     });
   }
@@ -255,8 +266,8 @@ async function main() {
 
 main()
   .catch((erro) => {
-    console.error("Erro ao executar seed:", erro);
-    process.exitCode = 1;
+    console.error("Erro ao executar o seed:", erro);
+    process.exit(1);
   })
   .finally(async () => {
     await prisma.$disconnect();

@@ -67,16 +67,36 @@ export async function editarFuncionario(req: AutenticadoRequest, res: Response) 
       return res.status(400).json({ erro: "ID inválido." });
     }
 
+    const { nome, email, senha, telefone, cargo } = req.body;
+
+    const dadosAtualizados: any = {
+      nome,
+      email,
+      telefone,
+      cargo
+    };
+
+    if (senha) {
+      dadosAtualizados.senha = await bcrypt.hash(senha, 10);
+    }
+
     const funcionario = await prisma.funcionario.update({
       where: { id },
-      data: req.body
+      data: dadosAtualizados
     });
 
     return res.json({
       mensagem: "Funcionário atualizado!",
-      funcionario
+      funcionario: {
+        id: funcionario.id,
+        nome: funcionario.nome,
+        email: funcionario.email,
+        telefone: funcionario.telefone,
+        cargo: funcionario.cargo
+      }
     });
   } catch (erro) {
+    console.error("Erro ao editar funcionário:", erro);
     return res.status(500).json({ erro: "Erro ao editar funcionário." });
   }
 }

@@ -31,7 +31,8 @@ export async function atualizarEstoque(req: Request, res: Response) {
       },
       create: {
         livroId: Number(livroId),
-        quantidade: Number(quantidade)
+        quantidade: Number(quantidade),
+        tipoMovimentacao: "Entrada"
       }
     });
 

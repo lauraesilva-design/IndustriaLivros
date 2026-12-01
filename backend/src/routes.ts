@@ -72,18 +72,13 @@ router.get("/funcionarios", listarFuncionarios);
 router.put("/funcionarios/:id", editarFuncionario);
 router.delete("/funcionarios/:id", excluirFuncionario);
 
-// DADOS DO FUNCIONÁRIO LOGADO
-router.get(
-  "/funcionarios/me",
-  autenticar,
-  mostrarMeusDados
-);
 
-router.put(
-  "/funcionarios/me",
-  autenticar,
-  editarMeusDados
-);
+// Rotas dos próprios dados do funcionário
+router.get("/funcionarios/me", autenticar, mostrarMeusDados);
+router.put("/funcionarios/me", autenticar, editarMeusDados);
+
+// Rotas gerais de funcionários
+router.put("/funcionarios/:id", editarFuncionario);
 
 // LIVROS
 router.post("/livros", cadastrarLivro);
