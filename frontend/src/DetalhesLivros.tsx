@@ -10,8 +10,8 @@ type Livro = {
   preco: number;
   estoque: number;
   images?: string;
-  descricao?: string;
   imagens?: string[];
+  descricao?: string;
 };
 
 type Props = {
@@ -20,43 +20,44 @@ type Props = {
 };
 
 function DetalhesLivro({ livro, fechar }: Props) {
-  const imagensLivro =
-    livro.imagens && livro.imagens.length > 0
-      ? livro.imagens
-      : livro.images
-        ? [livro.images]
-        : [];
-
   const [imagemAtual, setImagemAtual] = useState(0);
+
+  const imagens = livro.imagens?.length
+    ? livro.imagens
+    : livro.images
+      ? [livro.images]
+      : [];
 
   return (
     <div className="detalhes-fundo">
       <div className="detalhes-container">
 
-        <button className="detalhes-fechar" onClick={fechar}>
+        <button
+          className="detalhes-fechar"
+          onClick={fechar}
+        >
           ✕
         </button>
 
         <div className="detalhes-conteudo">
 
+          {/* GALERIA DE FOTOS */}
           <div className="galeria-livro">
 
-            {imagensLivro.length > 0 ? (
+            {imagens.length > 0 && (
               <img
-                src={imagensLivro[imagemAtual]}
+                src={imagens[imagemAtual]}
                 alt={livro.titulo}
                 className="imagem-principal"
               />
-            ) : (
-              <p>Imagem indisponível</p>
             )}
 
             <div className="miniaturas">
-              {imagensLivro.map((imagem, index) => (
+              {imagens.map((imagem, index) => (
                 <img
                   key={index}
                   src={imagem}
-                  alt={`Foto ${index + 1}`}
+                  alt={`Foto ${index + 1} de ${livro.titulo}`}
                   onClick={() => setImagemAtual(index)}
                   className={
                     imagemAtual === index
@@ -69,6 +70,7 @@ function DetalhesLivro({ livro, fechar }: Props) {
 
           </div>
 
+          {/* INFORMAÇÕES */}
           <div className="informacoes-livro">
 
             <span className="categoria-detalhe">
@@ -78,14 +80,22 @@ function DetalhesLivro({ livro, fechar }: Props) {
             <h1>{livro.titulo}</h1>
 
             <p><strong>Autor:</strong> {livro.autor}</p>
+
             <p><strong>Editora:</strong> {livro.editora}</p>
 
             <div className="descricao-livro">
               <h3>Sobre o livro</h3>
+
               <p>
                 {livro.descricao ||
-                  `Conheça ${livro.titulo}, uma obra de ${livro.autor}, publicada pela editora ${livro.editora}.`}
+                  "Confira todos os detalhes desta obra e conheça sua história."}
               </p>
+            </div>
+
+            <div className="detalhes-extra">
+              <p><strong>Categoria:</strong> Romance</p>
+              <p><strong>Formato:</strong> Livro físico</p>
+              <p><strong>Idioma:</strong> Português</p>
             </div>
 
             <h2 className="preco-detalhe">

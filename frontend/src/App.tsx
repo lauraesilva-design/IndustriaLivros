@@ -12,6 +12,12 @@ import Cadastro from "./cadastro";
 function PaginaInicial() {
   const [menuAberto, setMenuAberto] = useState(false);
 
+  const usuario = JSON.parse(
+  localStorage.getItem("usuario") || "null"
+);
+
+const ehAdmin = usuario?.cargo?.toUpperCase() === "ADMIN";
+
   return (
     <div className="pagina">
 

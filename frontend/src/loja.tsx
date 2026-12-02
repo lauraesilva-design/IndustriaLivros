@@ -1,38 +1,46 @@
 import { useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import "./loja.css";
+import {
+  UserRound,
+  Heart,
+  ShoppingCart,
+  Search
+} from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import {
+  umDia,
+  ladoBom,
+  culpaEstrelas,
+  psEuTeAmo,
+  comoEuEra,
+  diarioPaixao,
+  eleanorPark,
+  melhorMim,
+  morroVentos,
+  orgulhoPreconceito,
+  assassinatoExpresso,
+  naoSobrouNenhum,
+  garotaExemplar,
+  pacienteSilenciosa,
+  caixaPassaros,
+  codigoVinci,
+  silencioInocentes,
+  antesDormir,
+  mulherJanela,
+  homemGiz,
+  horaEstrela,
+  quartoDespejo,
+  vidasSecas,
+  capitaesAreia,
+  extraordinario,
+  diarioAnneFrank,
+  solTodos,
+  corPurpura,
+  meninoPijama,
+  aMeninaLivros,
+} from "./images";
 import DetalhesLivro from "./DetalhesLivros";
-import umDia from "./images/U.D.jpg";
-import ladoBom from "./images/U.L.B.D.V.jpg";
-import culpaEstrelas from "./images/A.C.D.E.jpg";
-import psEuTeAmo from "./images/P.S.jpg";
-import comoEuEra from "./images/C.E.E.A.D.V.jpg";
-import diarioPaixao from "./images/D.D.P.jpg";
-import eleanorPark from "./images/E&P.jpg";
-import melhorMim from "./images/O.M.D.M.jpg";
-import morroVentos from "./images/O.M.D.V.U.jpg";
-import orgulhoPreconceito from "./images/Orgulho e preconceiro.jpg";
-import assassinatoExpresso from "./images/A.N.E.O.jpg";
-import naoSobrouNenhum from "./images/E.N.S.N.jpg";
-import garotaExemplar from "./images/G.E.jpg";
-import pacienteSilenciosa from "./images/A.P.S.jpg";
-import caixaPassaros from "./images/C.D.P.jpg";
-import codigoVinci from "./images/C.D.V.jpg";
-import silencioInocentes from "./images/O.S.D.I.jpg";
-import antesDormir from "./images/A.D.D.jpg";
-import mulherJanela from "./images/A.M.N.J.jpg";
-import homemGiz from "./images/O.H.D.G.jpg";
-import horaEstrela from "./images/A.h.D.E.jpg";
-import quartoDespejo from "./images/Q.D.D.jpg";
-import vidasSecas from "./images/V.S.jpg";
-import capitãesAreia from "./images/C.D.A.jpg";
-import extraordinário from "./images/extraordinario.jpg";
-import diarioAnneFrank from "./images/A.M.Q.R.L.jpg";
-import solTodos from "./images/O.S.E.P.T.jpg";
-import corPurpura from "./images/A.C.P.jpg";
-import meninoPijama from "./images/pijama listrado.jpg";
-import meninaRoubavaLivros from "./images/A.M.Q.R.L.jpg";
 
 type Livro = {
   id: number;
@@ -291,7 +299,7 @@ const livros: Livro[] = [
     categoria: "Drama",
     preco: 45.0,
     estoque: 7,
-    images: capitãesAreia,
+    images: capitaesAreia,
   },
   {
     id: 25,
@@ -301,7 +309,7 @@ const livros: Livro[] = [
     categoria: "Drama",
     preco: 39.9,
     estoque: 9,
-    images: extraordinário,
+    images: extraordinario,
   },
   {
     id: 26,
@@ -311,7 +319,7 @@ const livros: Livro[] = [
     categoria: "Drama",
     preco: 32.9,
     estoque: 15,
-    images: meninaRoubavaLivros,
+    images: aMeninaLivros,
   },
   {
     id: 27,
@@ -370,6 +378,14 @@ function Loja() {
   const [favoritos, setFavoritos] = useState<number[]>([]);
   const [carrinho, setCarrinho] = useState<number[]>([]);
   const [modo, setModo] = useState("todos");
+
+  const [finalizarAberto, setFinalizarAberto] = useState(false);
+
+const [recebimento, setRecebimento] = useState("");
+
+const [endereco, setEndereco] = useState("");
+
+const [pagamento, setPagamento] = useState("");
 
   const trilhos = useRef<Record<string, HTMLDivElement | null>>({});
   const navigate = useNavigate();
@@ -432,11 +448,37 @@ function Loja() {
     return soma + (livro?.preco || 0);
   }, 0);
 
+  function confirmarCompra() {
+  if (!recebimento) {
+    alert("Informe se deseja receber os livros.");
+    return;
+  }
+
+  if (recebimento === "entrega" && !endereco.trim()) {
+    alert("Informe o endereço de entrega.");
+    return;
+  }
+
+  if (!pagamento) {
+    alert("Escolha uma forma de pagamento.");
+    return;
+  }
+
+  alert("Pedido realizado com sucesso!");
+
+  setCarrinho([]);
+  setFinalizarAberto(false);
+  setRecebimento("");
+  setEndereco("");
+  setPagamento("");
+  setModo("todos");
+}
+
   return (
     <div className="loja-pagina">
       <header className="loja-cabecalho">
-        <Link to="/perfil" className="icone-perfil">
-  👤
+      <Link to="/perfil" className="icone-perfil">
+  <UserRound size={27} strokeWidth={1.8} />
 </Link>
 
         <div className="loja-busca">
@@ -446,7 +488,7 @@ function Loja() {
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
           />
-          <span>🔍</span>
+          <Search size={21} />
         </div>
 
         <div className="loja-acoes">
@@ -457,7 +499,11 @@ function Loja() {
             }
             aria-label="Favoritos"
           >
-            ♥
+            <Heart
+  size={27}
+  fill={modo === "favoritos" ? "white" : "none"}
+  strokeWidth={1.8}
+/>
             {favoritos.length > 0 && (
               <small className="loja-contador">{favoritos.length}</small>
             )}
@@ -468,7 +514,7 @@ function Loja() {
             onClick={() => setModo(modo === "carrinho" ? "todos" : "carrinho")}
             aria-label="Carrinho"
           >
-            🛒
+            <ShoppingCart size={28} strokeWidth={1.8} />
             {carrinho.length > 0 && (
               <small className="loja-contador">{carrinho.length}</small>
             )}
@@ -656,17 +702,132 @@ function Loja() {
             </div>
 
             <button
-              className="finalizar-compra"
-              onClick={() =>
-                alert("Em breve você poderá finalizar sua compra!")
-              }
-            >
-              Finalizar compra
-            </button>
+  className="finalizar-compra"
+  onClick={() => setFinalizarAberto(true)}
+>
+  Finalizar compra
+</button>
           </div>
         )}
 
-      {livroSelecionado && (
+
+{finalizarAberto && (
+  <div className="finalizacao-fundo">
+    <div className="finalizacao-card">
+
+      <button
+        className="fechar-finalizacao"
+        onClick={() => setFinalizarAberto(false)}
+      >
+        ×
+      </button>
+
+      <h1>Finalizar pedido</h1>
+      <p>Complete as informações para concluir sua compra.</p>
+
+      <h3>Resumo do pedido</h3>
+      <p>Quantidade de livros: {carrinho.length}</p>
+      <h2>{moeda(total)}</h2>
+
+      <hr />
+
+      <h3>Deseja receber os livros?</h3>
+
+      <label>
+        <input
+          type="radio"
+          name="recebimento"
+          value="entrega"
+          checked={recebimento === "entrega"}
+          onChange={() => setRecebimento("entrega")}
+        />
+        Sim, desejo receber em casa.
+      </label>
+
+      <label>
+        <input
+          type="radio"
+          name="recebimento"
+          value="retirada"
+          checked={recebimento === "retirada"}
+          onChange={() => setRecebimento("retirada")}
+        />
+        Não, vou retirar na loja.
+      </label>
+
+      {recebimento === "entrega" && (
+        <div>
+          <h3>Endereço de entrega</h3>
+
+          <input
+            type="text"
+            placeholder="Rua e número"
+            value={endereco}
+            onChange={(e) => setEndereco(e.target.value)}
+          />
+        </div>
+      )}
+
+      {recebimento === "retirada" && (
+        <div className="endereco-loja">
+          <h3>Endereço da CPL</h3>
+          <p>
+            Endereço da loja: cadastre aqui o endereço
+            físico da Central de Página e Literatura.
+          </p>
+        </div>
+      )}
+
+      <hr />
+
+      <h3>Forma de pagamento</h3>
+
+      <label>
+        <input
+          type="radio"
+          name="pagamento"
+          value="Pix"
+          checked={pagamento === "Pix"}
+          onChange={() => setPagamento("Pix")}
+        />
+        Pix
+      </label>
+
+      <label>
+        <input
+          type="radio"
+          name="pagamento"
+          value="Cartão"
+          checked={pagamento === "Cartão"}
+          onChange={() => setPagamento("Cartão")}
+        />
+        Cartão
+      </label>
+
+      <label>
+        <input
+          type="radio"
+          name="pagamento"
+          value="Dinheiro"
+          checked={pagamento === "Dinheiro"}
+          onChange={() => setPagamento("Dinheiro")}
+        />
+        Dinheiro
+      </label>
+
+      <button
+        className="confirmar-pedido"
+        onClick={confirmarCompra}
+      >
+        Confirmar pedido
+      </button>
+
+    </div>
+  </div>
+)}
+
+
+  {livroSelecionado && (
   <DetalhesLivro
     livro={livroSelecionado}
     fechar={() => setLivroSelecionado(null)}
