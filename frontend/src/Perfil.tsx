@@ -6,19 +6,35 @@ import "./Perfil.css";
 function Perfil() {
   const [editando, setEditando] = useState(false);
 
-  const [comprador, setComprador] = useState({
-    nome: "Nome do Comprador",
-    email: "comprador@email.com",
-    telefone: "(41) 99999-9999",
-    cpf: "000.000.000-00",
-    endereco: "Rua Exemplo, 123 - Curitiba/PR",
+  const [comprador, setComprador] = useState(() => {
+    const salvo = localStorage.getItem("perfilComprador");
+
+    return salvo
+      ? JSON.parse(salvo)
+      : {
+          nome: "Nome do Comprador",
+          email: "comprador@email.com",
+          telefone: "(41) 99999-9999",
+          cpf: "000.000.000-00",
+          endereco: "Rua Exemplo, 123 - Curitiba/PR",
+        };
   });
 
   function atualizar(campo: string, valor: string) {
-    setComprador({
-      ...comprador,
+    setComprador((anterior: typeof comprador) => ({
+      ...anterior,
       [campo]: valor,
-    });
+    }));
+  }
+
+  function salvar() {
+    localStorage.setItem(
+      "perfilComprador",
+      JSON.stringify(comprador)
+    );
+
+    setEditando(false);
+    alert("Dados atualizados com sucesso!");
   }
 
   return (
@@ -38,9 +54,7 @@ function Perfil() {
 
         <section className="perfil-card">
 
-          <div className="perfil-foto">
-            👤
-          </div>
+          <div className="perfil-foto">👤</div>
 
           <h2>{comprador.nome}</h2>
           <span className="perfil-tipo">Comprador CPL</span>
@@ -98,12 +112,21 @@ function Perfil() {
           <div className="perfil-botoes">
 
             {editando ? (
-              <button
-                className="perfil-salvar"
-                onClick={() => setEditando(false)}
-              >
-                Salvar alterações
-              </button>
+              <>
+                <button
+                  className="perfil-salvar"
+                  onClick={salvar}
+                >
+                  Salvar alterações
+                </button>
+
+                <button
+                  className="perfil-voltar"
+                  onClick={() => setEditando(false)}
+                >
+                  Cancelar
+                </button>
+              </>
             ) : (
               <button
                 className="perfil-editar"

@@ -435,9 +435,9 @@ function Loja() {
   return (
     <div className="loja-pagina">
       <header className="loja-cabecalho">
-        <Link to="/perfil" className="loja-icone">
-          👤
-        </Link>
+        <Link to="/perfil" className="icone-perfil">
+  👤
+</Link>
 
         <div className="loja-busca">
           <input

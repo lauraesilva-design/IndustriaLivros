@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { Link, Routes, Route } from "react-router-dom";
+import { Link, BrowserRouter, Routes, Route } from "react-router-dom";
 import "./App.css";
 import logo from "./images/logo.jpg";
 import fundoLivros from "./images/livros.cpl.png";
 import Login from "./login";
 import Loja from "./loja";
 import Perfil from "./Perfil";
+import Admin from "./Admin/Admin";
+import Cadastro from "./cadastro";
 
 function PaginaInicial() {
   const [menuAberto, setMenuAberto] = useState(false);
@@ -142,13 +144,16 @@ function PaginaInicial() {
   );
 }
 
+
 function App() {
   return (
     <Routes>
       <Route path="/" element={<PaginaInicial />} />
       <Route path="/login" element={<Login />} />
+      <Route path="/cadastro" element={<Cadastro />} />
       <Route path="/loja" element={<Loja />} />
       <Route path="/perfil" element={<Perfil />} />
+      <Route path="/admin" element={<Admin />} />
     </Routes>
   );
 }
