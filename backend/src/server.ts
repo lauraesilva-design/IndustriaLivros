@@ -1,15 +1,17 @@
-import express from 'express'
-import cors from 'cors'
 
-const app = express()
+import express from "express";
+import cors from "cors";
+import routes from "./routes.js";
 
-app.use(cors())
-app.use(express.json())
+const app = express();
 
-app.get('/', (req, res) => {
-  res.json({ mensagem: 'API funcionando!' })
-})
+app.use(cors());
+app.use(express.json());
 
-app.listen(3333, () => {
-  console.log('Servidor rodando na porta 3333')
-})
+app.use(routes);
+
+const PORT = 3001;
+
+app.listen(PORT, () => {
+  console.log(`Servidor rodando na porta ${PORT}`);
+});
