@@ -13,6 +13,7 @@ export async function listarEstoque(req: Request, res: Response) {
 
     return res.json(estoque);
   } catch (erro) {
+    console.error("Erro ao consultar estoque:", erro);
     return res.status(500).json({ erro: "Erro ao consultar estoque." });
   }
 }
@@ -20,24 +21,50 @@ export async function listarEstoque(req: Request, res: Response) {
 // Cadastrar ou atualizar estoque
 export async function atualizarEstoque(req: Request, res: Response) {
   try {
-    const { livroId, quantidade } = req.body;
+    const { livroId, quantidade } = req.body ?? {};
+
+    const idLivro = Number(livroId);
+    const novaQuantidade = Number(quantidade);
+
+    if (!Number.isInteger(idLivro) || idLivro <= 0) {
+      return res.status(400).json({ erro: "ID do livro inválido." });
+    }
+
+    if (
+      quantidade === undefined ||
+      quantidade === null ||
+      quantidade === "" ||
+      !Number.isInteger(novaQuantidade) ||
+      novaQuantidade < 0
+    ) {
+      return res.status(400).json({ erro: "Quantidade inválida." });
+    }
+
+    const livro = await prisma.livro.findUnique({
+      where: { id: idLivro }
+    });
+
+    if (!livro) {
+      return res.status(404).json({ erro: "Livro não encontrado." });
+    }
 
     const estoque = await prisma.estoque.upsert({
       where: {
-        livroId: Number(livroId)
+        livroId: idLivro
       },
       update: {
-        quantidade: Number(quantidade)
+        quantidade: novaQuantidade
       },
       create: {
-        livroId: Number(livroId),
-        quantidade: Number(quantidade),
+        livroId: idLivro,
+        quantidade: novaQuantidade,
         tipoMovimentacao: "Entrada"
       }
     });
 
     return res.json(estoque);
   } catch (erro) {
+    console.error("Erro ao atualizar estoque:", erro);
     return res.status(500).json({ erro: "Erro ao atualizar estoque." });
   }
 }
