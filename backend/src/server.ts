@@ -1,15 +1,43 @@
-import express from 'express'
-import cors from 'cors'
 
-const app = express()
+import express, { type Request, type Response, type NextFunction } from "express";
+import cors from "cors";
+import routes from "./routes.js";
 
-app.use(cors())
-app.use(express.json())
+const app = express();
 
-app.get('/', (req, res) => {
-  res.json({ mensagem: 'API funcionando!' })
-})
+app.use(cors());
+app.use(express.json());
 
-app.listen(3333, () => {
-  console.log('Servidor rodando na porta 3333')
-})
+// Rotas do sistema
+app.use(routes);
+
+// ROTA NÃO ENCONTRADA
+app.use((req: Request, res: Response) => {
+  return res.status(404).json({
+    erro: "Rota não encontrada."
+  });
+});
+
+// TRATAMENTO DE ERROS
+app.use((
+  erro: Error,
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  console.error("Erro interno do servidor:", erro);
+
+  if (res.headersSent) {
+    return next(erro);
+  }
+
+  return res.status(500).json({
+    erro: "Erro interno do servidor."
+  });
+});
+
+const PORT = 3001;
+
+app.listen(PORT, () => {
+  console.log(`Servidor rodando na porta ${PORT}`);
+});
