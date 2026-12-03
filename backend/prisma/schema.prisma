@@ -36,14 +36,14 @@ model Estoque {
 }
 
 model Cliente {
-  id       Int      @id @default(autoincrement())
+  id       Int    @id @default(autoincrement())
   nome     String
-  email    String   @unique
+  email    String @unique
+  senha    String?
   telefone String
   endereco String
   pedidos  Pedido[]
 }
-
 model Pedido {
   id         Int          @id @default(autoincrement())
   clienteId  Int

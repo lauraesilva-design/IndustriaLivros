@@ -2,91 +2,142 @@
 import { useEffect, useState } from "react";
 import "./Admin.css";
 
+const API_URL = "http://localhost:3001";
+
 type Livro = {
   id: number;
   titulo: string;
   autor: string;
   editora: string;
+  genero: string;
   preco: number;
-  estoque: number;
-  descricao: string;
-  imagens: string[];
+  quantidade: number;
 };
-
-const CHAVE_LIVROS = "livrosCPL";
 
 function Admin() {
   const [livros, setLivros] = useState<Livro[]>([]);
   const [editando, setEditando] = useState<number | null>(null);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState("");
+  const [mensagem, setMensagem] = useState("");
 
   const [formulario, setFormulario] = useState({
     titulo: "",
     autor: "",
     editora: "",
+    genero: "",
     preco: "",
-    estoque: "",
-    descricao: "",
-    imagem: ""
+    quantidade: ""
   });
 
-  useEffect(() => {
-    const dados = localStorage.getItem(CHAVE_LIVROS);
-
-    if (dados) {
-      setLivros(JSON.parse(dados));
-    }
-  }, []);
-
-  function salvarLivros(novosLivros: Livro[]) {
-    setLivros(novosLivros);
-    localStorage.setItem(CHAVE_LIVROS, JSON.stringify(novosLivros));
-
-    window.dispatchEvent(new Event("livrosAtualizados"));
+  // Buscar token
+  function obterToken() {
+    return localStorage.getItem("token");
   }
+
+  // Buscar livros na API
+  async function carregarLivros() {
+    setCarregando(true);
+    setErro("");
+
+    try {
+      const resposta = await fetch(`${API_URL}/livros`, {
+        headers: {
+          Authorization: `Bearer ${obterToken()}`
+        }
+      });
+
+      const dados = await resposta.json();
+
+      if (!resposta.ok) {
+        throw new Error(dados.erro || "Erro ao buscar livros.");
+      }
+
+      setLivros(Array.isArray(dados) ? dados : []);
+    } catch (erro) {
+      setErro(
+        erro instanceof Error
+          ? erro.message
+          : "Erro ao carregar livros."
+      );
+    } finally {
+      setCarregando(false);
+    }
+  }
+
+  useEffect(() => {
+    carregarLivros();
+  }, []);
 
   function limparFormulario() {
     setFormulario({
       titulo: "",
       autor: "",
       editora: "",
+      genero: "",
       preco: "",
-      estoque: "",
-      descricao: "",
-      imagem: ""
+      quantidade: ""
     });
 
     setEditando(null);
   }
 
-  function cadastrarLivro(e: React.FormEvent<HTMLFormElement>) {
+  // Cadastrar ou editar livro
+  async function cadastrarLivro(
+    e: React.FormEvent<HTMLFormElement>
+  ) {
     e.preventDefault();
+    setErro("");
+    setMensagem("");
 
-    const novoLivro: Livro = {
-      id: editando ?? Date.now(),
+    const dadosLivro = {
       titulo: formulario.titulo,
       autor: formulario.autor,
       editora: formulario.editora,
+      genero: formulario.genero,
       preco: Number(formulario.preco),
-      estoque: Number(formulario.estoque),
-      descricao: formulario.descricao,
-      imagens: formulario.imagem
-        ? [formulario.imagem]
-        : []
+      quantidade: Number(formulario.quantidade)
     };
 
-    if (editando !== null) {
-      const atualizados = livros.map((livro) =>
-        livro.id === editando ? novoLivro : livro
+    try {
+      const resposta = await fetch(
+        editando !== null
+          ? `${API_URL}/livros/${editando}`
+          : `${API_URL}/livros`,
+        {
+          method: editando !== null ? "PUT" : "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${obterToken()}`
+          },
+          body: JSON.stringify(dadosLivro)
+        }
       );
 
-      salvarLivros(atualizados);
-    } else {
-      salvarLivros([...livros, novoLivro]);
-    }
+      const dados = await resposta.json();
 
-    limparFormulario();
+      if (!resposta.ok) {
+        throw new Error(dados.erro || "Não foi possível salvar o livro.");
+      }
+
+      setMensagem(
+        editando !== null
+          ? "Livro atualizado com sucesso!"
+          : "Livro cadastrado com sucesso!"
+      );
+
+      limparFormulario();
+      await carregarLivros();
+    } catch (erro) {
+      setErro(
+        erro instanceof Error
+          ? erro.message
+          : "Erro ao salvar livro."
+      );
+    }
   }
 
+  // Preencher formulário para edição
   function editarLivro(livro: Livro) {
     setEditando(livro.id);
 
@@ -94,36 +145,50 @@ function Admin() {
       titulo: livro.titulo,
       autor: livro.autor,
       editora: livro.editora,
+      genero: livro.genero,
       preco: String(livro.preco),
-      estoque: String(livro.estoque),
-      descricao: livro.descricao || "",
-      imagem: livro.imagens?.[0] || ""
+      quantidade: String(livro.quantidade)
     });
 
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function excluirLivro(id: number) {
-    if (window.confirm("Deseja realmente excluir este livro?")) {
-      salvarLivros(livros.filter((livro) => livro.id !== id));
+  // Excluir livro
+  async function excluirLivro(id: number) {
+    if (!window.confirm("Deseja realmente excluir este livro?")) {
+      return;
+    }
+
+    setErro("");
+    setMensagem("");
+
+    try {
+      const resposta = await fetch(`${API_URL}/livros/${id}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${obterToken()}`
+        }
+      });
+
+      const dados = await resposta.json();
+
+      if (!resposta.ok) {
+        throw new Error(dados.erro || "Não foi possível excluir o livro.");
+      }
+
+      setMensagem("Livro excluído com sucesso!");
+      await carregarLivros();
+    } catch (erro) {
+      setErro(
+        erro instanceof Error
+          ? erro.message
+          : "Erro ao excluir livro."
+      );
     }
   }
 
-  function alterarEstoque(id: number, quantidade: number) {
-    const atualizados = livros.map((livro) =>
-      livro.id === id
-        ? {
-            ...livro,
-            estoque: Math.max(0, livro.estoque + quantidade)
-          }
-        : livro
-    );
-
-    salvarLivros(atualizados);
-  }
-
   const totalEstoque = livros.reduce(
-    (total, livro) => total + livro.estoque,
+    (total, livro) => total + livro.quantidade,
     0
   );
 
@@ -154,7 +219,7 @@ function Admin() {
         <div className="admin-card">
           <span>Livros sem estoque</span>
           <h2>
-            {livros.filter((livro) => livro.estoque === 0).length}
+            {livros.filter((livro) => livro.quantidade === 0).length}
           </h2>
         </div>
 
@@ -196,6 +261,15 @@ function Admin() {
           />
 
           <input
+            placeholder="Gênero"
+            value={formulario.genero}
+            onChange={(e) =>
+              setFormulario({ ...formulario, genero: e.target.value })
+            }
+            required
+          />
+
+          <input
             type="number"
             placeholder="Preço"
             min="0.01"
@@ -212,27 +286,11 @@ function Admin() {
             placeholder="Quantidade em estoque"
             min="0"
             step="1"
-            value={formulario.estoque}
+            value={formulario.quantidade}
             onChange={(e) =>
-              setFormulario({ ...formulario, estoque: e.target.value })
+              setFormulario({ ...formulario, quantidade: e.target.value })
             }
             required
-          />
-
-          <input
-            placeholder="Caminho da imagem (opcional)"
-            value={formulario.imagem}
-            onChange={(e) =>
-              setFormulario({ ...formulario, imagem: e.target.value })
-            }
-          />
-
-          <textarea
-            placeholder="Descrição do livro"
-            value={formulario.descricao}
-            onChange={(e) =>
-              setFormulario({ ...formulario, descricao: e.target.value })
-            }
           />
 
           <div className="admin-botoes">
@@ -248,16 +306,23 @@ function Admin() {
           </div>
 
         </form>
+
+        {mensagem && <p className="estoque-ok">{mensagem}</p>}
+        {erro && <p className="estoque-zero">{erro}</p>}
+
       </section>
 
       <section className="admin-listagem">
 
         <h2>Gerenciar livros cadastrados</h2>
 
-        {livros.length === 0 ? (
-          <p>Nenhum livro encontrado. Cadastre seu primeiro livro.</p>
+        {carregando ? (
+          <p>Carregando livros...</p>
+        ) : erro ? (
+          <p>{erro}</p>
+        ) : livros.length === 0 ? (
+          <p>Nenhum livro encontrado.</p>
         ) : (
-
           livros.map((livro) => (
 
             <div className="admin-livro" key={livro.id}>
@@ -265,30 +330,24 @@ function Admin() {
               <div className="admin-livro-info">
                 <h3>{livro.titulo}</h3>
                 <p>{livro.autor} • {livro.editora}</p>
+                <p>{livro.genero}</p>
+
                 <strong>
                   R$ {livro.preco.toFixed(2).replace(".", ",")}
                 </strong>
 
-                <p className={livro.estoque > 0 ? "estoque-ok" : "estoque-zero"}>
-                  {livro.estoque > 0
-                    ? `${livro.estoque} unidades disponíveis`
+                <p className={
+                  livro.quantidade > 0
+                    ? "estoque-ok"
+                    : "estoque-zero"
+                }>
+                  {livro.quantidade > 0
+                    ? `${livro.quantidade} unidades disponíveis`
                     : "Sem estoque"}
                 </p>
               </div>
 
               <div className="admin-acoes">
-
-                <div className="admin-quantidade">
-                  <button onClick={() => alterarEstoque(livro.id, -1)}>
-                    −
-                  </button>
-
-                  <span>{livro.estoque}</span>
-
-                  <button onClick={() => alterarEstoque(livro.id, 1)}>
-                    +
-                  </button>
-                </div>
 
                 <button onClick={() => editarLivro(livro)}>
                   Editar
@@ -306,7 +365,6 @@ function Admin() {
             </div>
 
           ))
-
         )}
 
       </section>

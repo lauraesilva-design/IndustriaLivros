@@ -3,7 +3,9 @@ import { Router } from "express";
 
 import {
   login,
+  loginCliente,
   autenticar,
+  autenticarCliente,
   apenasGerente
 } from "./controllers/auths.js";
 
@@ -11,7 +13,9 @@ import {
   cadastrarCliente,
   listarClientes,
   editarCliente,
-  excluirCliente
+  excluirCliente,
+  meuPerfilCliente,
+  atualizarMeuPerfilCliente
 } from "./controllers/clientes.js";
 
 import {
@@ -59,9 +63,14 @@ const router = Router();
 
 // AUTENTICAÇÃO
 router.post("/login", login);
+router.post("/login-cliente", loginCliente);
 
 // CLIENTES
-router.post("/clientes", autenticar, cadastrarCliente);
+router.post("/clientes", cadastrarCliente);
+
+router.get("/clientes/me", autenticarCliente, meuPerfilCliente);
+router.put("/clientes/me", autenticarCliente, atualizarMeuPerfilCliente);
+
 router.get("/clientes", autenticar, listarClientes);
 router.put("/clientes/:id", autenticar, editarCliente);
 router.delete("/clientes/:id", autenticar, excluirCliente);
@@ -77,12 +86,9 @@ router.get("/estoque", autenticar, listarEstoque);
 router.put("/estoque", autenticar, atualizarEstoque);
 
 // FUNCIONÁRIOS
-
-// Dados do próprio funcionário
 router.get("/funcionarios/me", autenticar, mostrarMeusDados);
 router.put("/funcionarios/me", autenticar, editarMeusDados);
 
-// Gerenciamento de funcionários (somente gerente)
 router.post("/funcionarios", autenticar, apenasGerente, cadastrarFuncionario);
 router.get("/funcionarios", autenticar, apenasGerente, listarFuncionarios);
 router.put("/funcionarios/:id", autenticar, apenasGerente, editarFuncionario);

@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import "./login.css";
@@ -8,14 +9,62 @@ function Cadastro() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [confirmarSenha, setConfirmarSenha] = useState("");
+  const [telefone, setTelefone] = useState("");
+  const [endereco, setEndereco] = useState("");
+  const [carregando, setCarregando] = useState(false);
 
-  function cadastrar(e: React.FormEvent) {
+  async function cadastrar(e: React.FormEvent) {
     e.preventDefault();
+
     if (senha !== confirmarSenha) {
       alert("As senhas não coincidem.");
       return;
     }
-    // coloque aqui a sua lógica de cadastro
+
+    if (!nome.trim() || !email.trim() || !senha || !telefone.trim() || !endereco.trim()) {
+      alert("Preencha todos os campos.");
+      return;
+    }
+
+    try {
+      setCarregando(true);
+
+      const resposta = await fetch("http://localhost:3001/clientes", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          nome,
+          email,
+          senha,
+          telefone,
+          endereco
+        })
+      });
+
+      const dados = await resposta.json();
+
+      if (!resposta.ok) {
+        alert(dados.erro || "Erro ao realizar cadastro.");
+        return;
+      }
+
+      alert("Cadastro realizado com sucesso!");
+
+      setNome("");
+      setEmail("");
+      setSenha("");
+      setConfirmarSenha("");
+      setTelefone("");
+      setEndereco("");
+
+    } catch (erro) {
+      alert("Não foi possível conectar ao servidor.");
+      console.error(erro);
+    } finally {
+      setCarregando(false);
+    }
   }
 
   return (
@@ -34,6 +83,7 @@ function Cadastro() {
             placeholder="Digite seu nome"
             value={nome}
             onChange={(e) => setNome(e.target.value)}
+            required
           />
 
           <label htmlFor="email">E-mail</label>
@@ -43,6 +93,27 @@ function Cadastro() {
             placeholder="Digite seu e-mail"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+
+          <label htmlFor="telefone">Telefone</label>
+          <input
+            id="telefone"
+            type="tel"
+            placeholder="Digite seu telefone"
+            value={telefone}
+            onChange={(e) => setTelefone(e.target.value)}
+            required
+          />
+
+          <label htmlFor="endereco">Endereço</label>
+          <input
+            id="endereco"
+            type="text"
+            placeholder="Digite seu endereço"
+            value={endereco}
+            onChange={(e) => setEndereco(e.target.value)}
+            required
           />
 
           <label htmlFor="senha">Senha</label>
@@ -52,6 +123,7 @@ function Cadastro() {
             placeholder="Crie uma senha"
             value={senha}
             onChange={(e) => setSenha(e.target.value)}
+            required
           />
 
           <label htmlFor="confirmarSenha">Confirmar senha</label>
@@ -61,9 +133,12 @@ function Cadastro() {
             placeholder="Confirme sua senha"
             value={confirmarSenha}
             onChange={(e) => setConfirmarSenha(e.target.value)}
+            required
           />
 
-          <button type="submit">Cadastrar</button>
+          <button type="submit" disabled={carregando}>
+            {carregando ? "Cadastrando..." : "Cadastrar"}
+          </button>
         </form>
 
         <p className="login-cadastro">
