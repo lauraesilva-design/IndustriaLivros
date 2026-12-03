@@ -3,22 +3,32 @@ import { Router } from "express";
 
 import {
   login,
-  autenticar
+  loginCliente,
+  autenticar,
+  autenticarCliente,
+  apenasGerente
 } from "./controllers/auths.js";
 
 import {
   cadastrarCliente,
   listarClientes,
   editarCliente,
-  excluirCliente
+  excluirCliente,
+  meuPerfilCliente,
+  atualizarMeuPerfilCliente
 } from "./controllers/clientes.js";
 
 import {
   cadastrarEntrega,
-  listarEntregas
+  listarEntregas,
+  atualizarEntrega,
+  excluirEntrega
 } from "./controllers/entrega.js";
 
-import { listarEstoque } from "./controllers/estoque.js";
+import {
+  listarEstoque,
+  atualizarEstoque
+} from "./controllers/estoque.js";
 
 import {
   cadastrarFuncionario,
@@ -39,6 +49,7 @@ import {
 import {
   cadastrarPedido,
   listarPedidos,
+  atualizarPedido,
   excluirPedido
 } from "./controllers/pedido.js";
 
@@ -52,48 +63,52 @@ const router = Router();
 
 // AUTENTICAÇÃO
 router.post("/login", login);
+router.post("/login-cliente", loginCliente);
 
 // CLIENTES
 router.post("/clientes", cadastrarCliente);
-router.get("/clientes", listarClientes);
-router.put("/clientes/:id", editarCliente);
-router.delete("/clientes/:id", excluirCliente);
+
+router.get("/clientes/me", autenticarCliente, meuPerfilCliente);
+router.put("/clientes/me", autenticarCliente, atualizarMeuPerfilCliente);
+
+router.get("/clientes", autenticar, listarClientes);
+router.put("/clientes/:id", autenticar, editarCliente);
+router.delete("/clientes/:id", autenticar, excluirCliente);
 
 // ENTREGAS
-router.post("/entregas", cadastrarEntrega);
-router.get("/entregas", listarEntregas);
+router.post("/entregas", autenticar, cadastrarEntrega);
+router.get("/entregas", autenticar, listarEntregas);
+router.put("/entregas/:id", autenticar, atualizarEntrega);
+router.delete("/entregas/:id", autenticar, excluirEntrega);
 
 // ESTOQUE
-router.get("/estoque", listarEstoque);
+router.get("/estoque", autenticar, listarEstoque);
+router.put("/estoque", autenticar, atualizarEstoque);
 
 // FUNCIONÁRIOS
-router.post("/funcionarios", cadastrarFuncionario);
-router.get("/funcionarios", listarFuncionarios);
-router.put("/funcionarios/:id", editarFuncionario);
-router.delete("/funcionarios/:id", excluirFuncionario);
-
-
-// Rotas dos próprios dados do funcionário
 router.get("/funcionarios/me", autenticar, mostrarMeusDados);
 router.put("/funcionarios/me", autenticar, editarMeusDados);
 
-// Rotas gerais de funcionários
-router.put("/funcionarios/:id", editarFuncionario);
+router.post("/funcionarios", autenticar, apenasGerente, cadastrarFuncionario);
+router.get("/funcionarios", autenticar, apenasGerente, listarFuncionarios);
+router.put("/funcionarios/:id", autenticar, apenasGerente, editarFuncionario);
+router.delete("/funcionarios/:id", autenticar, apenasGerente, excluirFuncionario);
 
 // LIVROS
-router.post("/livros", cadastrarLivro);
-router.get("/livros", listarLivros);
-router.put("/livros/:id", editarLivro);
-router.delete("/livros/:id", excluirLivro);
+router.post("/livros", autenticar, cadastrarLivro);
+router.get("/livros", autenticar, listarLivros);
+router.put("/livros/:id", autenticar, editarLivro);
+router.delete("/livros/:id", autenticar, excluirLivro);
 
 // PEDIDOS
-router.post("/pedidos", cadastrarPedido);
-router.get("/pedidos", listarPedidos);
-router.delete("/pedidos/:id", excluirPedido);
+router.post("/pedidos", autenticar, cadastrarPedido);
+router.get("/pedidos", autenticar, listarPedidos);
+router.put("/pedidos/:id", autenticar, atualizarPedido);
+router.delete("/pedidos/:id", autenticar, excluirPedido);
 
 // VENDAS
-router.post("/vendas", cadastrarVenda);
-router.get("/vendas", listarVendas);
-router.delete("/vendas/:id", excluirVenda);
+router.post("/vendas", autenticar, cadastrarVenda);
+router.get("/vendas", autenticar, listarVendas);
+router.delete("/vendas/:id", autenticar, excluirVenda);
 
 export default router;
