@@ -1,14 +1,12 @@
-
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "sqlite"
-  url      = env("DATABASE_URL") 
+  url      = env("DATABASE_URL")
 }
 
-// FUNCIONÁRIOS
 model Funcionario {
   id       Int    @id @default(autoincrement())
   nome     String
@@ -18,7 +16,6 @@ model Funcionario {
   cargo    String
 }
 
-// LIVROS
 model Livro {
   id         Int      @id @default(autoincrement())
   titulo     String
@@ -30,72 +27,59 @@ model Livro {
   estoque    Estoque?
 }
 
-
-// ESTOQUE
 model Estoque {
-  id               Int      @id @default(autoincrement())
-  livroId          Int      @unique
-  quantidade       Int      @default(0)
+  id               Int    @id @default(autoincrement())
+  livroId          Int    @unique
+  quantidade       Int    @default(0)
   tipoMovimentacao String
-
-  livro Livro @relation(fields: [livroId], references: [id])
+  livro            Livro  @relation(fields: [livroId], references: [id])
 }
 
-// CLIENTES
 model Cliente {
-  id       Int    @id @default(autoincrement())
+  id       Int      @id @default(autoincrement())
   nome     String
-  email    String @unique
+  email    String   @unique
   telefone String
   endereco String
-
-  pedidos Pedido[]
+  pedidos  Pedido[]
 }
 
-// PEDIDOS
 model Pedido {
-  id         Int      @id @default(autoincrement())
+  id         Int          @id @default(autoincrement())
   clienteId  Int
-  data       DateTime @default(now())
+  data       DateTime     @default(now())
   valorTotal Float
-  status     String   @default("Pendente")
-
-  cliente Cliente @relation(fields: [clienteId], references: [id])
-  itens   ItemPedido[]
-  venda   Venda?
-  entrega Entrega?
+  status     String       @default("Pendente")
+  entrega    Entrega?
+  itens      ItemPedido[]
+  cliente    Cliente      @relation(fields: [clienteId], references: [id])
+  venda      Venda?
 }
 
-// ITENS DO PEDIDO
 model ItemPedido {
-  id            Int   @id @default(autoincrement())
+  id            Int    @id @default(autoincrement())
   pedidoId      Int
   livroId       Int
   quantidade    Int
   precoUnitario Float
-
-  pedido Pedido @relation(fields: [pedidoId], references: [id])
+  pedido        Pedido @relation(fields: [pedidoId], references: [id])
 
   @@unique([pedidoId, livroId])
 }
 
-// VENDAS
 model Venda {
   id       Int      @id @default(autoincrement())
   pedidoId Int      @unique
   data     DateTime @default(now())
   valor    Float
-
-  pedido Pedido @relation(fields: [pedidoId], references: [id])
+  pedido   Pedido   @relation(fields: [pedidoId], references: [id])
 }
 
-// ENTREGAS
 model Entrega {
   id          Int      @id @default(autoincrement())
   pedidoId    Int      @unique
   endereco    String
   dataEntrega DateTime
   status      String   @default("Pendente")
-
-  pedido Pedido @relation(fields: [pedidoId], references: [id])
+  pedido      Pedido   @relation(fields: [pedidoId], references: [id])
 }
