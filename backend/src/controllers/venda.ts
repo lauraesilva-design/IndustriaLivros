@@ -5,16 +5,27 @@ import prisma from "../config/prisma.js";
 // Registrar venda
 export async function cadastrarVenda(req: Request, res: Response) {
   try {
-    const { pedidoId, valor } = req.body;
+    const { pedidoId, valor } = req.body ?? {};
 
     const idPedido = Number(pedidoId);
-    const valorVenda = Number(valor);
 
-    if (!Number.isInteger(idPedido) || idPedido <= 0) {
+    if (
+      pedidoId === undefined ||
+      pedidoId === null ||
+      pedidoId === "" ||
+      !Number.isInteger(idPedido) ||
+      idPedido <= 0
+    ) {
       return res.status(400).json({ erro: "Pedido inválido." });
     }
 
-    if (!Number.isFinite(valorVenda) || valorVenda <= 0) {
+    if (
+      valor === undefined ||
+      valor === null ||
+      valor === "" ||
+      !Number.isFinite(Number(valor)) ||
+      Number(valor) <= 0
+    ) {
       return res.status(400).json({ erro: "Valor da venda inválido." });
     }
 
@@ -31,13 +42,15 @@ export async function cadastrarVenda(req: Request, res: Response) {
     });
 
     if (vendaExistente) {
-      return res.status(409).json({ erro: "Esse pedido já possui uma venda." });
+      return res.status(409).json({
+        erro: "Esse pedido já possui uma venda."
+      });
     }
 
     const venda = await prisma.venda.create({
       data: {
         pedidoId: idPedido,
-        valor: valorVenda
+        valor: Number(valor)
       }
     });
 

@@ -14,7 +14,12 @@ export async function login(req: Request, res: Response) {
   try {
     const { email, senha } = req.body ?? {};
 
-    if (!email || !senha) {
+    if (
+      typeof email !== "string" ||
+      !email.trim() ||
+      typeof senha !== "string" ||
+      !senha.trim()
+    ) {
       return res.status(400).json({
         erro: "Informe email e senha."
       });
@@ -30,7 +35,7 @@ export async function login(req: Request, res: Response) {
     }
 
     const funcionario = await prisma.funcionario.findUnique({
-      where: { email }
+      where: { email: email.trim() }
     });
 
     if (!funcionario) {
@@ -61,6 +66,7 @@ export async function login(req: Request, res: Response) {
     );
 
     return res.json({
+      mensagem: "Login realizado com sucesso!",
       token,
       funcionario: {
         id: funcionario.id,
@@ -69,9 +75,9 @@ export async function login(req: Request, res: Response) {
         cargo: funcionario.cargo
       }
     });
-
   } catch (erro) {
-    console.error(erro);
+    console.error("Erro ao fazer login:", erro);
+
     return res.status(500).json({
       erro: "Erro ao fazer login."
     });
@@ -93,11 +99,19 @@ export function autenticar(
       });
     }
 
-    const token = cabecalho.slice(7);
+    const token = cabecalho.slice(7).trim();
+
+    if (!token) {
+      return res.status(401).json({
+        erro: "Token não informado."
+      });
+    }
+
     const segredo = process.env.JWT_SECRET;
 
     if (!segredo) {
       console.error("JWT_SECRET não definido no .env");
+
       return res.status(500).json({
         erro: "Erro de configuração do servidor."
       });
@@ -105,7 +119,12 @@ export function autenticar(
 
     const dados = jwt.verify(token, segredo);
 
-    if (typeof dados === "string" || typeof dados.id !== "number") {
+    if (
+      typeof dados === "string" ||
+      typeof dados.id !== "number" ||
+      !Number.isInteger(dados.id) ||
+      dados.id <= 0
+    ) {
       return res.status(401).json({
         erro: "Token inválido."
       });
@@ -114,10 +133,51 @@ export function autenticar(
     req.funcionarioId = dados.id;
 
     return next();
-
   } catch (erro) {
     return res.status(401).json({
       erro: "Token inválido ou expirado."
+    });
+  }
+}
+
+// VERIFICAR SE O FUNCIONÁRIO É GERENTE
+export async function apenasGerente(
+  req: AutenticadoRequest,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const id = req.funcionarioId;
+
+    if (!id) {
+      return res.status(401).json({
+        erro: "Funcionário não autenticado."
+      });
+    }
+
+    const funcionario = await prisma.funcionario.findUnique({
+      where: { id },
+      select: { cargo: true }
+    });
+
+    if (!funcionario) {
+      return res.status(401).json({
+        erro: "Funcionário não encontrado."
+      });
+    }
+
+    if (funcionario.cargo !== "Gerente") {
+      return res.status(403).json({
+        erro: "Acesso permitido somente para Gerentes."
+      });
+    }
+
+    return next();
+  } catch (erro) {
+    console.error("Erro ao verificar cargo:", erro);
+
+    return res.status(500).json({
+      erro: "Erro ao verificar permissão."
     });
   }
 }

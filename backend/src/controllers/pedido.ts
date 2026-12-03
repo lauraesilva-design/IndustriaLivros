@@ -5,16 +5,27 @@ import prisma from "../config/prisma.js";
 // Cadastrar pedido
 export async function cadastrarPedido(req: Request, res: Response) {
   try {
-    const { clienteId, valorTotal, status } = req.body;
+    const { clienteId, valorTotal, status } = req.body ?? {};
 
     const idCliente = Number(clienteId);
-    const valor = Number(valorTotal);
 
-    if (!Number.isInteger(idCliente) || idCliente <= 0) {
+    if (
+      clienteId === undefined ||
+      clienteId === null ||
+      clienteId === "" ||
+      !Number.isInteger(idCliente) ||
+      idCliente <= 0
+    ) {
       return res.status(400).json({ erro: "Cliente inválido." });
     }
 
-    if (!Number.isFinite(valor) || valor <= 0) {
+    if (
+      valorTotal === undefined ||
+      valorTotal === null ||
+      valorTotal === "" ||
+      !Number.isFinite(Number(valorTotal)) ||
+      Number(valorTotal) <= 0
+    ) {
       return res.status(400).json({ erro: "Valor total inválido." });
     }
 
@@ -33,8 +44,8 @@ export async function cadastrarPedido(req: Request, res: Response) {
     const pedido = await prisma.pedido.create({
       data: {
         clienteId: idCliente,
-        valorTotal: valor,
-        status: status || "Pendente"
+        valorTotal: Number(valorTotal),
+        status: status === undefined ? "Pendente" : status.trim()
       }
     });
 
@@ -70,7 +81,7 @@ export async function atualizarPedido(req: Request, res: Response) {
       return res.status(400).json({ erro: "ID inválido." });
     }
 
-    const { clienteId, valorTotal, status } = req.body;
+    const { clienteId, valorTotal, status } = req.body ?? {};
 
     const dados: {
       clienteId?: number;
@@ -81,7 +92,12 @@ export async function atualizarPedido(req: Request, res: Response) {
     if (clienteId !== undefined) {
       const idCliente = Number(clienteId);
 
-      if (!Number.isInteger(idCliente) || idCliente <= 0) {
+      if (
+        clienteId === null ||
+        clienteId === "" ||
+        !Number.isInteger(idCliente) ||
+        idCliente <= 0
+      ) {
         return res.status(400).json({ erro: "Cliente inválido." });
       }
 
@@ -97,13 +113,16 @@ export async function atualizarPedido(req: Request, res: Response) {
     }
 
     if (valorTotal !== undefined) {
-      const valor = Number(valorTotal);
-
-      if (!Number.isFinite(valor) || valor <= 0) {
+      if (
+        valorTotal === null ||
+        valorTotal === "" ||
+        !Number.isFinite(Number(valorTotal)) ||
+        Number(valorTotal) <= 0
+      ) {
         return res.status(400).json({ erro: "Valor total inválido." });
       }
 
-      dados.valorTotal = valor;
+      dados.valorTotal = Number(valorTotal);
     }
 
     if (status !== undefined) {
@@ -111,11 +130,13 @@ export async function atualizarPedido(req: Request, res: Response) {
         return res.status(400).json({ erro: "Status inválido." });
       }
 
-      dados.status = status;
+      dados.status = status.trim();
     }
 
     if (Object.keys(dados).length === 0) {
-      return res.status(400).json({ erro: "Informe algum dado para atualizar." });
+      return res.status(400).json({
+        erro: "Informe algum dado para atualizar."
+      });
     }
 
     const existe = await prisma.pedido.findUnique({

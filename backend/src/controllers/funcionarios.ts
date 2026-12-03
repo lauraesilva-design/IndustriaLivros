@@ -5,6 +5,7 @@ import prisma from "../config/prisma.js";
 import bcrypt from "bcryptjs";
 
 const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const cargosPermitidos = ["Gerente", "Funcionário"];
 
 // Cadastrar funcionário
 export async function cadastrarFuncionario(req: AutenticadoRequest, res: Response) {
@@ -18,11 +19,19 @@ export async function cadastrarFuncionario(req: AutenticadoRequest, res: Respons
       typeof telefone !== "string" || !telefone.trim() ||
       typeof cargo !== "string" || !cargo.trim()
     ) {
-      return res.status(400).json({ erro: "Preencha todos os campos corretamente." });
+      return res.status(400).json({
+        erro: "Preencha todos os campos corretamente."
+      });
     }
 
     if (!emailValido.test(email.trim())) {
       return res.status(400).json({ erro: "E-mail inválido." });
+    }
+
+    if (!cargosPermitidos.includes(cargo.trim())) {
+      return res.status(400).json({
+        erro: "Cargo inválido. Utilize Gerente ou Funcionário."
+      });
     }
 
     const emailExistente = await prisma.funcionario.findUnique({
@@ -30,7 +39,9 @@ export async function cadastrarFuncionario(req: AutenticadoRequest, res: Respons
     });
 
     if (emailExistente) {
-      return res.status(409).json({ erro: "Este e-mail já está cadastrado." });
+      return res.status(409).json({
+        erro: "Este e-mail já está cadastrado."
+      });
     }
 
     const senhaCriptografada = await bcrypt.hash(senha, 10);
@@ -56,7 +67,9 @@ export async function cadastrarFuncionario(req: AutenticadoRequest, res: Respons
     });
   } catch (erro) {
     console.error("Erro ao cadastrar funcionário:", erro);
-    return res.status(500).json({ erro: "Erro ao cadastrar funcionário." });
+    return res.status(500).json({
+      erro: "Erro ao cadastrar funcionário."
+    });
   }
 }
 
@@ -76,7 +89,9 @@ export async function listarFuncionarios(req: AutenticadoRequest, res: Response)
     return res.json(funcionarios);
   } catch (erro) {
     console.error("Erro ao listar funcionários:", erro);
-    return res.status(500).json({ erro: "Erro ao listar funcionários." });
+    return res.status(500).json({
+      erro: "Erro ao listar funcionários."
+    });
   }
 }
 
@@ -96,7 +111,9 @@ export async function editarFuncionario(req: AutenticadoRequest, res: Response) 
     });
 
     if (!existe) {
-      return res.status(404).json({ erro: "Funcionário não encontrado." });
+      return res.status(404).json({
+        erro: "Funcionário não encontrado."
+      });
     }
 
     const dadosAtualizados: {
@@ -127,7 +144,9 @@ export async function editarFuncionario(req: AutenticadoRequest, res: Response) 
       });
 
       if (emailExistente) {
-        return res.status(409).json({ erro: "Este e-mail já está cadastrado." });
+        return res.status(409).json({
+          erro: "Este e-mail já está cadastrado."
+        });
       }
 
       dadosAtualizados.email = email.trim();
@@ -148,14 +167,22 @@ export async function editarFuncionario(req: AutenticadoRequest, res: Response) 
     }
 
     if (cargo !== undefined) {
-      if (typeof cargo !== "string" || !cargo.trim()) {
-        return res.status(400).json({ erro: "Cargo inválido." });
+      if (
+        typeof cargo !== "string" ||
+        !cargosPermitidos.includes(cargo.trim())
+      ) {
+        return res.status(400).json({
+          erro: "Cargo inválido. Utilize Gerente ou Funcionário."
+        });
       }
+
       dadosAtualizados.cargo = cargo.trim();
     }
 
     if (Object.keys(dadosAtualizados).length === 0) {
-      return res.status(400).json({ erro: "Informe algum dado para atualizar." });
+      return res.status(400).json({
+        erro: "Informe algum dado para atualizar."
+      });
     }
 
     const funcionario = await prisma.funcionario.update({
@@ -176,7 +203,9 @@ export async function editarFuncionario(req: AutenticadoRequest, res: Response) 
     });
   } catch (erro) {
     console.error("Erro ao editar funcionário:", erro);
-    return res.status(500).json({ erro: "Erro ao editar funcionário." });
+    return res.status(500).json({
+      erro: "Erro ao editar funcionário."
+    });
   }
 }
 
@@ -194,7 +223,9 @@ export async function excluirFuncionario(req: AutenticadoRequest, res: Response)
     });
 
     if (!existe) {
-      return res.status(404).json({ erro: "Funcionário não encontrado." });
+      return res.status(404).json({
+        erro: "Funcionário não encontrado."
+      });
     }
 
     await prisma.funcionario.delete({
@@ -204,7 +235,9 @@ export async function excluirFuncionario(req: AutenticadoRequest, res: Response)
     return res.json({ mensagem: "Funcionário excluído!" });
   } catch (erro) {
     console.error("Erro ao excluir funcionário:", erro);
-    return res.status(500).json({ erro: "Erro ao excluir funcionário." });
+    return res.status(500).json({
+      erro: "Erro ao excluir funcionário."
+    });
   }
 }
 
@@ -214,7 +247,9 @@ export async function mostrarMeusDados(req: AutenticadoRequest, res: Response) {
     const id = req.funcionarioId;
 
     if (!id) {
-      return res.status(401).json({ erro: "Funcionário não autenticado." });
+      return res.status(401).json({
+        erro: "Funcionário não autenticado."
+      });
     }
 
     const funcionario = await prisma.funcionario.findUnique({
@@ -229,13 +264,17 @@ export async function mostrarMeusDados(req: AutenticadoRequest, res: Response) {
     });
 
     if (!funcionario) {
-      return res.status(404).json({ erro: "Funcionário não encontrado." });
+      return res.status(404).json({
+        erro: "Funcionário não encontrado."
+      });
     }
 
     return res.json(funcionario);
   } catch (erro) {
     console.error("Erro ao buscar seus dados:", erro);
-    return res.status(500).json({ erro: "Erro ao buscar seus dados." });
+    return res.status(500).json({
+      erro: "Erro ao buscar seus dados."
+    });
   }
 }
 
@@ -245,7 +284,9 @@ export async function editarMeusDados(req: AutenticadoRequest, res: Response) {
     const id = req.funcionarioId;
 
     if (!id) {
-      return res.status(401).json({ erro: "Funcionário não autenticado." });
+      return res.status(401).json({
+        erro: "Funcionário não autenticado."
+      });
     }
 
     const { nome, email, telefone, senha } = req.body;
@@ -277,7 +318,9 @@ export async function editarMeusDados(req: AutenticadoRequest, res: Response) {
       });
 
       if (emailExistente) {
-        return res.status(409).json({ erro: "Este e-mail já está cadastrado." });
+        return res.status(409).json({
+          erro: "Este e-mail já está cadastrado."
+        });
       }
 
       dados.email = email.trim();
@@ -298,7 +341,9 @@ export async function editarMeusDados(req: AutenticadoRequest, res: Response) {
     }
 
     if (Object.keys(dados).length === 0) {
-      return res.status(400).json({ erro: "Informe algum dado para atualizar." });
+      return res.status(400).json({
+        erro: "Informe algum dado para atualizar."
+      });
     }
 
     const funcionario = await prisma.funcionario.update({
@@ -319,6 +364,8 @@ export async function editarMeusDados(req: AutenticadoRequest, res: Response) {
     });
   } catch (erro) {
     console.error("Erro ao atualizar seus dados:", erro);
-    return res.status(500).json({ erro: "Erro ao atualizar seus dados." });
+    return res.status(500).json({
+      erro: "Erro ao atualizar seus dados."
+    });
   }
 }

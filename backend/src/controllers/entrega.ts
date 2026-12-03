@@ -5,12 +5,17 @@ import prisma from "../config/prisma.js";
 // Cadastrar entrega
 export async function cadastrarEntrega(req: Request, res: Response) {
   try {
-    const { pedidoId, endereco, dataEntrega, status } = req.body;
+    const { pedidoId, endereco, dataEntrega, status } = req.body ?? {};
 
     const idPedido = Number(pedidoId);
-    const data = new Date(dataEntrega);
 
-    if (!Number.isInteger(idPedido) || idPedido <= 0) {
+    if (
+      pedidoId === undefined ||
+      pedidoId === null ||
+      pedidoId === "" ||
+      !Number.isInteger(idPedido) ||
+      idPedido <= 0
+    ) {
       return res.status(400).json({ erro: "Pedido inválido." });
     }
 
@@ -18,7 +23,11 @@ export async function cadastrarEntrega(req: Request, res: Response) {
       return res.status(400).json({ erro: "Endereço obrigatório." });
     }
 
-    if (!dataEntrega || isNaN(data.getTime())) {
+    if (
+      typeof dataEntrega !== "string" ||
+      !dataEntrega.trim() ||
+      isNaN(new Date(dataEntrega).getTime())
+    ) {
       return res.status(400).json({ erro: "Data de entrega inválida." });
     }
 
@@ -38,8 +47,8 @@ export async function cadastrarEntrega(req: Request, res: Response) {
       data: {
         pedidoId: idPedido,
         endereco: endereco.trim(),
-        dataEntrega: data,
-        status: status || "Pendente"
+        dataEntrega: new Date(dataEntrega),
+        status: status === undefined ? "Pendente" : status.trim()
       }
     });
 
@@ -75,7 +84,7 @@ export async function atualizarEntrega(req: Request, res: Response) {
       return res.status(400).json({ erro: "ID inválido." });
     }
 
-    const { pedidoId, endereco, dataEntrega, status } = req.body;
+    const { pedidoId, endereco, dataEntrega, status } = req.body ?? {};
 
     const dados: {
       pedidoId?: number;
@@ -87,7 +96,12 @@ export async function atualizarEntrega(req: Request, res: Response) {
     if (pedidoId !== undefined) {
       const idPedido = Number(pedidoId);
 
-      if (!Number.isInteger(idPedido) || idPedido <= 0) {
+      if (
+        pedidoId === null ||
+        pedidoId === "" ||
+        !Number.isInteger(idPedido) ||
+        idPedido <= 0
+      ) {
         return res.status(400).json({ erro: "Pedido inválido." });
       }
 
@@ -111,13 +125,15 @@ export async function atualizarEntrega(req: Request, res: Response) {
     }
 
     if (dataEntrega !== undefined) {
-      const data = new Date(dataEntrega);
-
-      if (!dataEntrega || isNaN(data.getTime())) {
+      if (
+        typeof dataEntrega !== "string" ||
+        !dataEntrega.trim() ||
+        isNaN(new Date(dataEntrega).getTime())
+      ) {
         return res.status(400).json({ erro: "Data de entrega inválida." });
       }
 
-      dados.dataEntrega = data;
+      dados.dataEntrega = new Date(dataEntrega);
     }
 
     if (status !== undefined) {
@@ -125,11 +141,13 @@ export async function atualizarEntrega(req: Request, res: Response) {
         return res.status(400).json({ erro: "Status inválido." });
       }
 
-      dados.status = status;
+      dados.status = status.trim();
     }
 
     if (Object.keys(dados).length === 0) {
-      return res.status(400).json({ erro: "Informe algum dado para atualizar." });
+      return res.status(400).json({
+        erro: "Informe algum dado para atualizar."
+      });
     }
 
     const existe = await prisma.entrega.findUnique({
