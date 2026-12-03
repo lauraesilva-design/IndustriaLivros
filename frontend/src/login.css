@@ -127,3 +127,10 @@
 .login-voltar:hover {
   color: #142a49;
 }
+
+.login-erro {
+  color: #d93025;
+  font-size: 13px;
+  margin: 8px 0;
+  text-align: center;
+}

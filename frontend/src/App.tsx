@@ -9,14 +9,41 @@ import Perfil from "./Perfil";
 import Admin from "./Admin/Admin";
 import Cadastro from "./cadastro";
 
+function LojaPorPerfil() {
+  const usuario = JSON.parse(
+    localStorage.getItem("usuario") || "null"
+  );
+
+  if (usuario?.cargo?.toUpperCase() === "ADMIN") {
+    return <Admin />;
+  }
+
+  return <Loja />;
+}
+
+function obterUsuario() {
+  try {
+    return JSON.parse(
+      localStorage.getItem("usuario") || "null"
+    );
+  } catch {
+    return null;
+  }
+}
+function ehFuncionario(usuario: any) {
+  const cargo = String(usuario?.cargo || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase();
+
+  return cargo === "ADMIN" || cargo === "FUNCIONARIO";
+}
+
 function PaginaInicial() {
   const [menuAberto, setMenuAberto] = useState(false);
 
-  const usuario = JSON.parse(
-  localStorage.getItem("usuario") || "null"
-);
-
-const ehAdmin = usuario?.cargo?.toUpperCase() === "ADMIN";
+  const usuario = obterUsuario();
+  const funcionario = ehFuncionario(usuario);
 
   return (
     <div className="pagina">
@@ -47,39 +74,79 @@ const ehAdmin = usuario?.cargo?.toUpperCase() === "ADMIN";
         </div>
       </header>
 
-      {/* MENU LATERAL */}
-      {menuAberto && (
-        <>
-          <div
-            className="fundo-menu"
-            onClick={() => setMenuAberto(false)}
-          />
+      
+{/* MENU LATERAL */}
+{menuAberto && (
+  <>
+    <div
+      className="fundo-menu"
+      onClick={() => setMenuAberto(false)}
+    />
 
-          <aside className="menu-lateral">
-            <button
-              className="fechar-menu"
+    <aside className="menu-lateral">
+
+      <button
+        className="fechar-menu"
+        onClick={() => setMenuAberto(false)}
+        aria-label="Fechar menu"
+      >
+        ×
+      </button>
+
+      <img src={logo} alt="CPL" />
+
+      <h2>Bem-vindo à CPL</h2>
+      <p>Central de Página e Literatura</p>
+
+      <nav>
+        <Link
+          to="/login"
+          onClick={() => setMenuAberto(false)}
+        >
+          Acessar plataforma
+        </Link>
+
+        {funcionario && (
+          <div className="opcoes-admin">
+
+            <h3>Área do funcionário</h3>
+
+            <Link
+              to="/admin?secao=livros"
               onClick={() => setMenuAberto(false)}
-              aria-label="Fechar menu"
             >
-              ×
-            </button>
+              📚 Listagem de livros
+            </Link>
 
-            <img src={logo} alt="CPL" />
+            <Link
+              to="/admin?secao=cadastro"
+              onClick={() => setMenuAberto(false)}
+            >
+              ➕ Cadastrar livro
+            </Link>
 
-            <h2>Bem-vindo à CPL</h2>
-            <p>Central de Página e Literatura</p>
+            <Link
+              to="/admin?secao=estoque"
+              onClick={() => setMenuAberto(false)}
+            >
+              📦 Controle de estoque
+            </Link>
 
-            <nav>
-              <Link
-                to="/login"
-                onClick={() => setMenuAberto(false)}
-              >
-                Acessar plataforma
-              </Link>
-            </nav>
-          </aside>
-        </>
-      )}
+            <Link
+              to="/admin?secao=resumo"
+              onClick={() => setMenuAberto(false)}
+            >
+              📊 Resumo do estoque
+            </Link>
+
+          </div>
+        )}
+      </nav>
+
+    </aside>
+  </>
+)}
+
 
       {/* BANNER PRINCIPAL */}
       <section
@@ -157,7 +224,7 @@ function App() {
       <Route path="/" element={<PaginaInicial />} />
       <Route path="/login" element={<Login />} />
       <Route path="/cadastro" element={<Cadastro />} />
-      <Route path="/loja" element={<Loja />} />
+      <Route path="/loja" element={<LojaPorPerfil />} />  
       <Route path="/perfil" element={<Perfil />} />
       <Route path="/admin" element={<Admin />} />
     </Routes>
