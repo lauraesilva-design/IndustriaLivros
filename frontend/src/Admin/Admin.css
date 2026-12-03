@@ -1,0 +1,178 @@
+
+.admin-pagina {
+  min-height: 100vh;
+  background: #f4f6fa;
+  color: #14294b;
+  font-family: Arial, sans-serif;
+  padding-bottom: 50px;
+}
+
+.admin-cabecalho {
+  background: #102c55;
+  color: white;
+  padding: 30px 6%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.admin-cabecalho h1 {
+  font-size: 30px;
+  margin: 0;
+}
+
+.admin-cabecalho h1 span {
+  color: #b8c9e2;
+  font-size: 17px;
+}
+
+.admin-cabecalho p {
+  color: #d3ddec;
+}
+
+.admin-cabecalho a {
+  color: white;
+  text-decoration: none;
+}
+
+.admin-resumo {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  padding: 30px 6%;
+}
+
+.admin-card {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #00000010;
+}
+
+.admin-card span {
+  color: #64748b;
+}
+
+.admin-card h2 {
+  font-size: 32px;
+  margin-bottom: 0;
+}
+
+.admin-formulario,
+.admin-listagem {
+  background: white;
+  margin: 20px 6%;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #00000010;
+}
+
+.admin-formulario h2,
+.admin-listagem h2 {
+  margin-top: 0;
+}
+
+.admin-formulario form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.admin-formulario input,
+.admin-formulario textarea {
+  padding: 13px;
+  border: 1px solid #d4dce8;
+  border-radius: 7px;
+  font-size: 14px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.admin-formulario textarea {
+  grid-column: 1 / -1;
+  min-height: 100px;
+  resize: vertical;
+}
+
+.admin-botoes {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 12px;
+}
+
+.admin-botoes button,
+.admin-acoes button {
+  border: none;
+  border-radius: 7px;
+  padding: 11px 17px;
+  background: #102c55;
+  color: white;
+  cursor: pointer;
+}
+
+.admin-livro {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 0;
+  border-bottom: 1px solid #e4e9f0;
+}
+
+.admin-livro-info h3 {
+  margin-bottom: 7px;
+}
+
+.admin-livro-info p {
+  color: #64748b;
+}
+
+.estoque-ok {
+  color: #21834b !important;
+}
+
+.estoque-zero {
+  color: #c62828 !important;
+}
+
+.admin-acoes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.admin-quantidade {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-quantidade button {
+  padding: 8px 13px;
+}
+
+.admin-excluir {
+  background: #b83232 !important;
+}
+
+@media (max-width: 700px) {
+  .admin-resumo {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-formulario form {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-livro {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .admin-cabecalho {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+}
