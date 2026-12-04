@@ -24,7 +24,7 @@ export { default as vidasSecas } from "./e.jpg";
 export { default as capitaesAreia } from "./J1.jpg";
 export { default as extraordinario } from "./R1.jpg";
 export { default as diarioAnneFrank } from "./N1.jpg";
-export { default as solTodos } from "./W1.jpg";
+export { default as solTodos } from "./X1.jpg";
 export { default as corPurpura } from "./C1.jpg";
 export { default as meninoPijama } from "./a.jpg";
 export { default as aMeninaLivros} from "./G1.jpg";

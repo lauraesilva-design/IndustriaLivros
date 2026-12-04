@@ -11,14 +11,41 @@ import Perfil from "./Perfil";
 import Admin from "./Admin/Admin";
 import Cadastro from "./cadastro";
 
+function LojaPorPerfil() {
+  const usuario = JSON.parse(
+    localStorage.getItem("usuario") || "null"
+  );
+
+  if (usuario?.cargo?.toUpperCase() === "ADMIN") {
+    return <Admin />;
+  }
+
+  return <Loja />;
+}
+
+function obterUsuario() {
+  try {
+    return JSON.parse(
+      localStorage.getItem("usuario") || "null"
+    );
+  } catch {
+    return null;
+  }
+}
+function ehFuncionario(usuario: any) {
+  const cargo = String(usuario?.cargo || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase();
+
+  return cargo === "ADMIN" || cargo === "FUNCIONARIO";
+}
+
 function PaginaInicial() {
   const [menuAberto, setMenuAberto] = useState(false);
 
-  const usuario = JSON.parse(
-  localStorage.getItem("usuario") || "null"
-);
-
-const ehAdmin = usuario?.cargo?.toUpperCase() === "ADMIN";
+  const usuario = obterUsuario();
+  const funcionario = ehFuncionario(usuario);
 
   return (
     <div className="pagina">
@@ -49,27 +76,29 @@ const ehAdmin = usuario?.cargo?.toUpperCase() === "ADMIN";
         </div>
       </header>
 
-      {/* MENU LATERAL */}
-      {menuAberto && (
-        <>
-          <div
-            className="fundo-menu"
-            onClick={() => setMenuAberto(false)}
-          />
+      
+{/* MENU LATERAL */}
+{menuAberto && (
+  <>
+    <div
+      className="fundo-menu"
+      onClick={() => setMenuAberto(false)}
+    />
 
-          <aside className="menu-lateral">
-            <button
-              className="fechar-menu"
-              onClick={() => setMenuAberto(false)}
-              aria-label="Fechar menu"
-            >
-              ×
-            </button>
+    <aside className="menu-lateral">
 
-            <img src={logo} alt="CPL" />
+      <button
+        className="fechar-menu"
+        onClick={() => setMenuAberto(false)}
+        aria-label="Fechar menu"
+      >
+        ×
+      </button>
 
-            <h2>Bem-vindo à CPL</h2>
-            <p>Central de Página e Literatura</p>
+      <img src={logo} alt="CPL" />
+
+      <h2>Bem-vindo à CPL</h2>
+      <p>Central de Página e Literatura</p>
 
             <nav>
   {!usuario ? (
@@ -182,7 +211,7 @@ function App() {
       <Route path="/" element={<PaginaInicial />} />
       <Route path="/login" element={<Login />} />
       <Route path="/cadastro" element={<Cadastro />} />
-      <Route path="/loja" element={<Loja />} />
+      <Route path="/loja" element={<LojaPorPerfil />} />  
       <Route path="/perfil" element={<Perfil />} />
       <Route path="/admin" element={<Admin />} />
       <Route path="/clientes" element={<Clientes />} />

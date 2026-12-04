@@ -1,3 +1,4 @@
+
 import type { Request, Response } from "express";
 import type { Prisma } from "@prisma/client";
 import prisma from "../config/prisma.js";
@@ -8,8 +9,13 @@ export async function cadastrarLivro(req: Request, res: Response) {
     const { titulo, autor, editora, genero, preco, quantidade } = req.body ?? {};
 
     if (
-      !titulo || !autor || !editora || !genero ||
+      typeof titulo !== "string" || !titulo.trim() ||
+      typeof autor !== "string" || !autor.trim() ||
+      typeof editora !== "string" || !editora.trim() ||
+      typeof genero !== "string" || !genero.trim() ||
+      preco === undefined || preco === null || preco === "" ||
       !Number.isFinite(Number(preco)) || Number(preco) <= 0 ||
+      quantidade === undefined || quantidade === null || quantidade === "" ||
       !Number.isInteger(Number(quantidade)) || Number(quantidade) < 0
     ) {
       return res.status(400).json({
@@ -19,10 +25,10 @@ export async function cadastrarLivro(req: Request, res: Response) {
 
     const livro = await prisma.livro.create({
       data: {
-        titulo,
-        autor,
-        editora,
-        genero,
+        titulo: titulo.trim(),
+        autor: autor.trim(),
+        editora: editora.trim(),
+        genero: genero.trim(),
         preco: Number(preco),
         quantidade: Number(quantidade)
       }
@@ -30,7 +36,7 @@ export async function cadastrarLivro(req: Request, res: Response) {
 
     return res.status(201).json(livro);
   } catch (erro) {
-    console.error(erro);
+    console.error("Erro ao cadastrar livro:", erro);
     return res.status(500).json({ erro: "Erro ao cadastrar livro." });
   }
 }
@@ -41,7 +47,7 @@ export async function listarLivros(req: Request, res: Response) {
     const livros = await prisma.livro.findMany();
     return res.json(livros);
   } catch (erro) {
-    console.error(erro);
+    console.error("Erro ao listar livros:", erro);
     return res.status(500).json({ erro: "Erro ao listar livros." });
   }
 }
@@ -59,33 +65,75 @@ export async function editarLivro(req: Request, res: Response) {
 
     const data: Prisma.LivroUpdateInput = {};
 
-    if (titulo !== undefined) data.titulo = titulo;
-    if (autor !== undefined) data.autor = autor;
-    if (editora !== undefined) data.editora = editora;
-    if (genero !== undefined) data.genero = genero;
+    if (titulo !== undefined) {
+      if (typeof titulo !== "string" || !titulo.trim()) {
+        return res.status(400).json({ erro: "Título inválido." });
+      }
+      data.titulo = titulo.trim();
+    }
+
+    if (autor !== undefined) {
+      if (typeof autor !== "string" || !autor.trim()) {
+        return res.status(400).json({ erro: "Autor inválido." });
+      }
+      data.autor = autor.trim();
+    }
+
+    if (editora !== undefined) {
+      if (typeof editora !== "string" || !editora.trim()) {
+        return res.status(400).json({ erro: "Editora inválida." });
+      }
+      data.editora = editora.trim();
+    }
+
+    if (genero !== undefined) {
+      if (typeof genero !== "string" || !genero.trim()) {
+        return res.status(400).json({ erro: "Gênero inválido." });
+      }
+      data.genero = genero.trim();
+    }
 
     if (preco !== undefined) {
-      if (!Number.isFinite(Number(preco)) || Number(preco) <= 0) {
+      if (
+        preco === null || preco === "" ||
+        !Number.isFinite(Number(preco)) || Number(preco) <= 0
+      ) {
         return res.status(400).json({ erro: "Preço inválido." });
       }
       data.preco = Number(preco);
     }
 
     if (quantidade !== undefined) {
-      if (!Number.isInteger(Number(quantidade)) || Number(quantidade) < 0) {
+      if (
+        quantidade === null || quantidade === "" ||
+        !Number.isInteger(Number(quantidade)) || Number(quantidade) < 0
+      ) {
         return res.status(400).json({ erro: "Quantidade inválida." });
       }
       data.quantidade = Number(quantidade);
     }
 
-    const livro = await prisma.livro.update({ where: { id }, data });
+    if (Object.keys(data).length === 0) {
+      return res.status(400).json({ erro: "Informe algum dado para atualizar." });
+    }
+
+    const livro = await prisma.livro.update({
+      where: { id },
+      data
+    });
 
     return res.json(livro);
-  } catch (erro: any) {
-    if (erro.code === "P2025") {
+  } catch (erro) {
+    if (
+      typeof erro === "object" &&
+      erro !== null &&
+      "code" in erro &&
+      erro.code === "P2025"
+    ) {
       return res.status(404).json({ erro: "Livro não encontrado." });
     }
-    console.error(erro);
+
+    console.error("Erro ao editar livro:", erro);
     return res.status(500).json({ erro: "Erro ao editar livro." });
   }
 }
@@ -99,17 +147,27 @@ export async function excluirLivro(req: Request, res: Response) {
       return res.status(400).json({ erro: "ID inválido." });
     }
 
-    // Remove o estoque do livro antes (evita erro de chave estrangeira)
-    await prisma.estoque.deleteMany({ where: { livroId: id } });
+    const livro = await prisma.livro.findUnique({
+      where: { id }
+    });
 
-    await prisma.livro.delete({ where: { id } });
-
-    return res.json({ mensagem: "Livro excluído!" });
-  } catch (erro: any) {
-    if (erro.code === "P2025") {
+    if (!livro) {
       return res.status(404).json({ erro: "Livro não encontrado." });
     }
-    console.error(erro);
+
+    await prisma.$transaction(async (tx) => {
+      await tx.estoque.deleteMany({
+        where: { livroId: id }
+      });
+
+      await tx.livro.delete({
+        where: { id }
+      });
+    });
+
+    return res.json({ mensagem: "Livro excluído!" });
+  } catch (erro) {
+    console.error("Erro ao excluir livro:", erro);
     return res.status(500).json({ erro: "Erro ao excluir livro." });
   }
 }
