@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link, Routes, Route } from "react-router-dom";
 import "./App.css";
-import Clientes from "./Clientes/clientes.css";
 import logo from "./images/logo.jpg";
 import fundoLivros from "./images/livros.cpl.png";
 import Login from "./login";
@@ -10,6 +9,7 @@ import Loja from "./loja";
 import Perfil from "./Perfil";
 import Admin from "./Admin/Admin";
 import Cadastro from "./cadastro";
+import Clientes from "./Clientes/Cliente";
 
 function LojaPorPerfil() {
   const usuario = JSON.parse(
@@ -45,7 +45,7 @@ function PaginaInicial() {
   const [menuAberto, setMenuAberto] = useState(false);
 
   const usuario = obterUsuario();
-  const funcionario = ehFuncionario(usuario);
+    const ehAdmin = ehFuncionario(usuario);
 
   return (
     <div className="pagina">

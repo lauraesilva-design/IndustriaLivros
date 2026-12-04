@@ -1,7 +1,7 @@
 
 
 import { useState } from "react";
-import { Link, useNavigate, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "./login.css";
 import logo from "./images/logo.jpg";
 
@@ -78,7 +78,6 @@ function Login() {
             placeholder="Digite sua senha"
             value={senha}
             onChange={(e) => setSenha(e.target.value)}
-            required
             required
           />
 
