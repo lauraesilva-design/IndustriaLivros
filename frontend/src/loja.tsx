@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
 import "./loja.css";
 import {
@@ -52,10 +52,13 @@ type Livro = {
   estoque: number;
   images?: string;
   descricao?: string;
+  ano?: string;
+  idioma?: string;
+  paginas?: string;
   imagens?: string[];
 };
 
-const livros: Livro[] = [
+const livrosIniciais: Livro[] = [
   // ROMANCE
   {
     id: 1,
@@ -389,6 +392,41 @@ const [pagamento, setPagamento] = useState("");
 
   const trilhos = useRef<Record<string, HTMLDivElement | null>>({});
   const navigate = useNavigate();
+  const [livros, setLivros] = useState<Livro[]>(() => {
+  const dados = localStorage.getItem("livrosCPL");
+
+  const cadastrados: Livro[] = dados ? JSON.parse(dados) : [];
+
+  return [
+    ...livrosIniciais,
+    ...cadastrados.map((livro) => ({
+      ...livro,
+      images: livro.imagens?.[0] || livro.images || ""
+    }))
+  ];
+});
+
+useEffect(() => {
+  function atualizarLivros() {
+    const dados = localStorage.getItem("livrosCPL");
+
+    const cadastrados: Livro[] = dados ? JSON.parse(dados) : [];
+
+    setLivros([
+      ...livrosIniciais,
+      ...cadastrados.map((livro) => ({
+        ...livro,
+        images: livro.imagens?.[0] || livro.images || ""
+      }))
+    ]);
+  }
+
+  window.addEventListener("livrosAtualizados", atualizarLivros);
+
+  return () => {
+    window.removeEventListener("livrosAtualizados", atualizarLivros);
+  };
+}, []);
 
   function mover(categoria: string, direcao: number) {
     trilhos.current[categoria]?.scrollBy({

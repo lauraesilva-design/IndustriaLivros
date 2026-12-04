@@ -1,9 +1,6 @@
 node_modules/
-.env*
-*.db
-generated/prisma/
-/generated/prisma
-.agents/
-.claude/
-.windsurf/
- 
+frontend/node_modules/
+backend/node_modules/
+.env
+dist/
+build/

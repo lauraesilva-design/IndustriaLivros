@@ -1,0 +1,59 @@
+
+.clientes-pagina {
+  min-height: 100vh;
+  background: #f5f6f2;
+  padding: 30px;
+  color: #1b2a4a;
+}
+
+.clientes-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 20px;
+}
+
+.clientes-topo h1 {
+  margin: 0;
+}
+
+.clientes-topo span {
+  font-size: 14px;
+}
+
+.clientes-topo a {
+  color: #1b2a4a;
+  text-decoration: none;
+}
+
+.clientes-conteudo {
+  max-width: 1000px;
+  margin: 40px auto;
+}
+
+.clientes-conteudo button {
+  background: #1b2a4a;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin: 15px 0;
+}
+
+.clientes-lista {
+  display: grid;
+  gap: 15px;
+}
+
+.cliente-item {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px #00000010;
+}
+
+.cliente-item h3 {
+  margin-top: 0;
+}

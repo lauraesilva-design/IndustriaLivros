@@ -1,15 +1,54 @@
+
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "./login.css";
 import logo from "./images/logo.jpg";
 
 function Login() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
+  const [erro, setErro] = useState("");
+  const [carregando, setCarregando] = useState(false);
 
-  function entrar(e: React.FormEvent) {
+  const navigate = useNavigate();
+
+  async function entrar(e: React.FormEvent) {
     e.preventDefault();
-    // coloque aqui a sua lógica de login
+
+    setErro("");
+    setCarregando(true);
+
+    try {
+      const resposta = await fetch("http://localhost:3001/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, senha }),
+      });
+
+      const dados = await resposta.json();
+
+      if (!resposta.ok) {
+        throw new Error(dados.erro || "E-mail ou senha incorretos.");
+      }
+
+      // Salva o token e os dados do funcionário
+      localStorage.setItem("token", dados.token);
+      localStorage.setItem("usuario", JSON.stringify(dados.funcionario));
+
+      // Entra na loja
+      navigate("/loja");
+
+    } catch (erro) {
+      setErro(
+        erro instanceof Error
+          ? erro.message
+          : "Não foi possível realizar o login."
+      );
+    } finally {
+      setCarregando(false);
+    }
   }
 
   return (
@@ -28,6 +67,7 @@ function Login() {
             placeholder="Digite seu e-mail"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            required
           />
 
           <label htmlFor="senha">Senha</label>
@@ -37,9 +77,14 @@ function Login() {
             placeholder="Digite sua senha"
             value={senha}
             onChange={(e) => setSenha(e.target.value)}
+            required
           />
 
-          <button type="submit">Entrar</button>
+          {erro && <p className="mensagem-erro">{erro}</p>}
+
+          <button type="submit" disabled={carregando}>
+            {carregando ? "Entrando..." : "Entrar"}
+          </button>
         </form>
 
         <p className="login-cadastro">

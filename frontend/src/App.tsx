@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { Link, BrowserRouter, Routes, Route } from "react-router-dom";
+import { Link, Routes, Route } from "react-router-dom";
 import "./App.css";
+import Clientes from "./Clientes/clientes.css";
 import logo from "./images/logo.jpg";
 import fundoLivros from "./images/livros.cpl.png";
 import Login from "./login";
+import PedidosEntregas from "./PedidosEntregas";
 import Loja from "./loja";
 import Perfil from "./Perfil";
 import Admin from "./Admin/Admin";
@@ -70,13 +72,36 @@ const ehAdmin = usuario?.cargo?.toUpperCase() === "ADMIN";
             <p>Central de Página e Literatura</p>
 
             <nav>
-              <Link
-                to="/login"
-                onClick={() => setMenuAberto(false)}
-              >
-                Acessar plataforma
-              </Link>
-            </nav>
+  {!usuario ? (
+    <Link
+      to="/login"
+      onClick={() => setMenuAberto(false)}
+    >
+      Acessar plataforma
+    </Link>
+  ) : ehAdmin ? (
+    <>
+      <Link to="/admin" onClick={() => setMenuAberto(false)}>
+        Painel administrativo
+      </Link>
+      <Link to="/loja" onClick={() => setMenuAberto(false)}>
+        Loja
+      </Link>
+    </>
+  ) : (
+    <>
+      <Link to="/loja" onClick={() => setMenuAberto(false)}>
+        Loja
+      </Link>
+      <Link to="/pedidos" onClick={() => setMenuAberto(false)}>
+        Pedidos
+      </Link>
+      <Link to="/entregas" onClick={() => setMenuAberto(false)}>
+        Data de entrega
+      </Link>
+    </>
+  )}
+</nav>
           </aside>
         </>
       )}
@@ -160,6 +185,9 @@ function App() {
       <Route path="/loja" element={<Loja />} />
       <Route path="/perfil" element={<Perfil />} />
       <Route path="/admin" element={<Admin />} />
+      <Route path="/clientes" element={<Clientes />} />
+      <Route path="/pedidos" element={<PedidosEntregas />} />
+<Route path="/entregas" element={<PedidosEntregas />} />
     </Routes>
   );
 }
