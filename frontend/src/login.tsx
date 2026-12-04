@@ -19,18 +19,47 @@ function Login() {
     setCarregando(true);
 
     try {
-      const resposta = await fetch(
-        "https://forja-tarde-backend-2h8m.onrender.com/login",
-        {
+      // Primeiro tenta o login de funcionário
+      let resposta = await fetch("http://localhost:3001/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, senha }),
+      });
+
+      let dados = await resposta.json();
+
+      if (resposta.status === 401) {
+        // Se não for funcionário, tenta como cliente
+        resposta = await fetch("http://localhost:3001/login-cliente", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({ email, senha }),
-        }
-      );
+        });
 
-      const dados = await resposta.json();
+        dados = await resposta.json();
+
+        if (!resposta.ok) {
+          throw new Error(dados.erro || "Email ou senha inválidos.");
+        }
+
+        // Salva os dados do cliente
+        const cliente = {
+          ...dados.cliente,
+          cargo: "Cliente",
+          tipo: "cliente",
+        };
+
+        localStorage.setItem("usuario", JSON.stringify(cliente));
+        localStorage.setItem("token", dados.token);
+        localStorage.setItem("tipoConta", "cliente");
+
+        navigate("/loja");
+        return;
+      }
 
       if (!resposta.ok) {
         throw new Error(dados.erro || "Não foi possível entrar.");
@@ -42,15 +71,15 @@ function Login() {
         JSON.stringify(dados.funcionario)
       );
 
-      // Salva o token de autenticação
       localStorage.setItem("token", dados.token);
+      localStorage.setItem("tipoConta", "funcionario");
 
-      // Direciona conforme o cargo
-      if (
-        ["ADMIN", "FUNCIONARIO"].includes(
-          String(dados.funcionario.cargo).toUpperCase()
-        )
-      ) {
+      const cargo = String(dados.funcionario.cargo)
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toUpperCase();
+
+      if (cargo === "GERENTE" || cargo === "ADMIN") {
         navigate("/");
       } else {
         navigate("/loja");
